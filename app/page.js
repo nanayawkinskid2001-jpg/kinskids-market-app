@@ -14,6 +14,8 @@ export default function Home() {
   const [selected, setSelected] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [showFavorites, setShowFavorites] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [editForm, setEditForm] = useState({ name: "", price: "", location: "", delivery: "", phone: "", category: "Phones", description: "" });
 
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
@@ -24,11 +26,8 @@ export default function Home() {
 
   function toggleFavorite(id) {
     let updated;
-    if (favorites.includes(id)) {
-      updated = favorites.filter((f) => f !== id);
-    } else {
-      updated = [...favorites, id];
-    }
+    if (favorites.includes(id)) updated = favorites.filter((f) => f !== id);
+    else updated = [...favorites, id];
     setFavorites(updated);
     localStorage.setItem("kinskidFavorites", JSON.stringify(updated));
   }
@@ -40,10 +39,41 @@ export default function Home() {
   }
 
   function deleteProduct(id) {
+    if (!confirm("Delete this product?")) return;
     const updated = myProducts.filter((p) => p.id !== id);
     setMyProducts(updated);
     localStorage.setItem("myProducts", JSON.stringify(updated));
     setSelected(null);
+  }
+
+  function startEdit(product) {
+    setEditing(product);
+    setEditForm({
+      name: product.name || "",
+      price: product.price || "",
+      location: product.location || "",
+      delivery: product.delivery || 0,
+      phone: product.phone || "",
+      category: product.category || "Phones",
+      description: product.description || "",
+    });
+    setSelected(null);
+  }
+
+  function saveEdit() {
+    if (!editForm.name || !editForm.price) {
+      alert("Name and price are required");
+      return;
+    }
+    const updated = myProducts.map((p) =>
+      p.id === editing.id
+        ? { ...p, name: editForm.name, price: Number(editForm.price), location: editForm.location, delivery: Number(editForm.delivery || 0), phone: editForm.phone, category: editForm.category, description: editForm.description }
+        : p
+    );
+    setMyProducts(updated);
+    localStorage.setItem("myProducts", JSON.stringify(updated));
+    setEditing(null);
+    alert("Product updated successfully ✅");
   }
 
   const categories = ["All", "Phones", "Fashion", "Electronics", "Home", "Cars", "Beauty", "Food", "Sports", "Baby & Kids", "Building", "Agriculture", "Education", "Services"];
@@ -178,7 +208,10 @@ export default function Home() {
             <button onClick={() => setSelected(product)} className="mt-3 w-full bg-yellow-400 text-black font-bold py-2 rounded">View Details</button>
             <a href={whatsappLink(product)} target="_blank" className="mt-2 block text-center w-full bg-green-700 text-white py-2 rounded">Chat Seller</a>
             {myProducts.some((p) => p.id === product.id) && (
-              <button onClick={() => deleteProduct(product.id)} className="mt-2 w-full bg-red-600 text-white py-2 rounded">Delete</button>
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <button onClick={() => startEdit(product)} className="bg-blue-600 text-white py-2 rounded font-bold">✏️ Edit</button>
+                <button onClick={() => deleteProduct(product.id)} className="bg-red-600 text-white py-2 rounded font-bold">Delete</button>
+              </div>
             )}
           </div>
         ))}
@@ -207,12 +240,44 @@ export default function Home() {
               <p><b>Total with delivery:</b> GH₵ {Number(selected.price) + Number(selected.delivery || 0)}</p>
               <p className="mt-3 text-gray-600">{selected.description || "Quality " + selected.name + " available in " + selected.location + ". Chat or call the seller to confirm availability before payment. Meet in a safe public place."}</p>
               <button onClick={() => toggleFavorite(selected.id)} className="mt-4 w-full bg-pink-500 text-white font-bold py-3 rounded">{favorites.includes(selected.id) ? "❤️ Saved to Favorites" : "🤍 Save to Favorites"}</button>
+              {myProducts.some((p) => p.id === selected.id) && (
+                <button onClick={() => startEdit(selected)} className="mt-3 w-full bg-blue-600 text-white font-bold py-3 rounded">✏️ Edit This Product</button>
+              )}
               <div className="grid grid-cols-2 gap-3 mt-3">
                 <a href={"tel:" + (selected.phone || "0240000000")} className="text-center bg-blue-600 text-white font-bold py-3 rounded">📞 Call Seller</a>
                 <a href={whatsappLink(selected)} target="_blank" className="text-center bg-green-700 text-white font-bold py-3 rounded">WhatsApp</a>
               </div>
               <button onClick={() => setSelected(null)} className="mt-3 w-full bg-gray-200 font-bold py-3 rounded">Close</button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {editing && (
+        <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-screen overflow-y-auto p-5">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">✏️ Edit Product</h2>
+              <button onClick={() => setEditing(null)} className="bg-red-600 text-white font-bold w-9 h-9 rounded-full">X</button>
+            </div>
+            <label className="block mt-4 font-bold text-sm">Product Name</label>
+            <input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className="w-full border p-3 rounded mt-1" />
+            <label className="block mt-3 font-bold text-sm">Price GH₵</label>
+            <input type="number" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: e.target.value })} className="w-full border p-3 rounded mt-1" />
+            <label className="block mt-3 font-bold text-sm">Category</label>
+            <select value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} className="w-full border p-3 rounded mt-1 bg-white">
+              {categories.filter((c) => c !== "All").map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+            </select>
+            <label className="block mt-3 font-bold text-sm">Location</label>
+            <input value={editForm.location} onChange={(e) => setEditForm({ ...editForm, location: e.target.value })} className="w-full border p-3 rounded mt-1" />
+            <label className="block mt-3 font-bold text-sm">Delivery Fee GH₵ (0 = Free)</label>
+            <input type="number" value={editForm.delivery} onChange={(e) => setEditForm({ ...editForm, delivery: e.target.value })} className="w-full border p-3 rounded mt-1" />
+            <label className="block mt-3 font-bold text-sm">Phone Number</label>
+            <input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} className="w-full border p-3 rounded mt-1" />
+            <label className="block mt-3 font-bold text-sm">Description</label>
+            <textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} className="w-full border p-3 rounded mt-1" rows="3" />
+            <button onClick={saveEdit} className="mt-5 w-full bg-green-700 text-white font-bold py-3 rounded">Save Changes ✅</button>
+            <button onClick={() => setEditing(null)} className="mt-2 w-full bg-gray-200 font-bold py-3 rounded">Cancel</button>
           </div>
         </div>
       )}
