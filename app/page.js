@@ -11,7 +11,7 @@ export default function Home() {
 
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
-    setMyProducts(saved);
+       if (saved) setMyProducts(saved);
   }, []);
 
   function deleteProduct(id) {
