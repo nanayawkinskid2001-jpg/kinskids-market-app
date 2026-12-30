@@ -71,15 +71,15 @@ export default function Home() {
 
         <p className="text-sm mt-1">Buy and sell anything in Ghana</p>
 
-        <nav className="flex gap-4 mt-3 font-bold text-sm">
-          <Link href="/">Home</Link>
-          <Link href="/sell">Sell</Link>
+        <nav className="flex gap-2 mt-3 font-bold text-sm flex-wrap">
+          <Link href="/" className="bg-white text-green-700 px-4 py-2 rounded-full">Home</Link>
+          <Link href="/sell" className="bg-yellow-400 text-black px-4 py-2 rounded-full">Sell</Link>
           {loggedIn ? (
-            <button onClick={signOut}>Sign Out</button>
+            <button onClick={signOut} className="bg-red-600 text-white px-4 py-2 rounded-full">Sign Out</button>
           ) : (
             <>
-              <Link href="/login">Login</Link>
-              <Link href="/register">Register</Link>
+              <Link href="/login" className="bg-blue-600 text-white px-4 py-2 rounded-full">Login</Link>
+              <Link href="/register" className="bg-purple-600 text-white px-4 py-2 rounded-full">Register</Link>
             </>
           )}
         </nav>
