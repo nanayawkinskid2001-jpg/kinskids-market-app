@@ -14,6 +14,7 @@ export default function Home() {
   const [selected, setSelected] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [showFavorites, setShowFavorites] = useState(false);
+  const [showShop, setShowShop] = useState(false);
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({ name: "", price: "", location: "", delivery: "", phone: "", category: "Phones", description: "" });
 
@@ -48,28 +49,13 @@ export default function Home() {
 
   function startEdit(product) {
     setEditing(product);
-    setEditForm({
-      name: product.name || "",
-      price: product.price || "",
-      location: product.location || "",
-      delivery: product.delivery || 0,
-      phone: product.phone || "",
-      category: product.category || "Phones",
-      description: product.description || "",
-    });
+    setEditForm({ name: product.name || "", price: product.price || "", location: product.location || "", delivery: product.delivery || 0, phone: product.phone || "", category: product.category || "Phones", description: product.description || "" });
     setSelected(null);
   }
 
   function saveEdit() {
-    if (!editForm.name || !editForm.price) {
-      alert("Name and price are required");
-      return;
-    }
-    const updated = myProducts.map((p) =>
-      p.id === editing.id
-        ? { ...p, name: editForm.name, price: Number(editForm.price), location: editForm.location, delivery: Number(editForm.delivery || 0), phone: editForm.phone, category: editForm.category, description: editForm.description }
-        : p
-    );
+    if (!editForm.name || !editForm.price) { alert("Name and price are required"); return; }
+    const updated = myProducts.map((p) => p.id === editing.id ? { ...p, name: editForm.name, price: Number(editForm.price), location: editForm.location, delivery: Number(editForm.delivery || 0), phone: editForm.phone, category: editForm.category, description: editForm.description } : p);
     setMyProducts(updated);
     localStorage.setItem("myProducts", JSON.stringify(updated));
     setEditing(null);
@@ -147,11 +133,14 @@ export default function Home() {
   ];
 
   const products = [...myProducts, ...sampleProducts];
+  const shopTotal = myProducts.reduce((sum, p) => sum + Number(p.price || 0), 0);
+
   const filteredProducts = products.filter((product) => {
     const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "All" || product.category === category;
     const matchesFavorite = !showFavorites || favorites.includes(product.id);
-    return matchesSearch && matchesCategory && matchesFavorite;
+    const matchesShop = !showShop || myProducts.some((p) => p.id === product.id);
+    return matchesSearch && matchesCategory && matchesFavorite && matchesShop;
   });
 
   function whatsappLink(product) {
@@ -173,9 +162,10 @@ export default function Home() {
         </div>
         <p className="text-sm mt-1">Buy and sell anything in Ghana</p>
         <nav className="flex gap-2 mt-3 font-bold text-sm flex-wrap">
-          <button onClick={() => { setShowFavorites(false); setCategory("All"); }} className="bg-white text-green-700 px-4 py-2 rounded-full">Home</button>
+          <button onClick={() => { setShowFavorites(false); setShowShop(false); setCategory("All"); }} className="bg-white text-green-700 px-4 py-2 rounded-full">Home</button>
           <Link href="/sell" className="bg-yellow-400 text-black px-4 py-2 rounded-full">Sell</Link>
-          <button onClick={() => { setShowFavorites(!showFavorites); setVisible(8); }} className={showFavorites ? "bg-red-600 text-white px-4 py-2 rounded-full" : "bg-pink-500 text-white px-4 py-2 rounded-full"}>❤️ Favorites ({favorites.length})</button>
+          <button onClick={() => { setShowShop(!showShop); setShowFavorites(false); setVisible(8); }} className={showShop ? "bg-orange-600 text-white px-4 py-2 rounded-full" : "bg-orange-500 text-white px-4 py-2 rounded-full"}>🏪 My Shop ({myProducts.length})</button>
+          <button onClick={() => { setShowFavorites(!showFavorites); setShowShop(false); setVisible(8); }} className={showFavorites ? "bg-red-600 text-white px-4 py-2 rounded-full" : "bg-pink-500 text-white px-4 py-2 rounded-full"}>❤️ Favorites ({favorites.length})</button>
           {loggedIn ? (
             <button onClick={signOut} className="bg-red-600 text-white px-4 py-2 rounded-full">Sign Out</button>
           ) : (
@@ -188,6 +178,29 @@ export default function Home() {
         <input value={search} onChange={(e) => { setSearch(e.target.value); setVisible(8); }} placeholder="Search products..." className="mt-3 w-full p-3 rounded text-black bg-white" />
       </header>
 
+      {showShop && (
+        <section className="m-4 bg-orange-500 text-white rounded-2xl p-5 shadow">
+          <div className="flex items-center gap-3">
+            <div className="bg-white text-orange-600 font-bold text-3xl w-14 h-14 rounded-full flex items-center justify-center">K</div>
+            <div>
+              <h2 className="text-2xl font-bold">🏪 My Shop</h2>
+              <p className="text-sm">KINSKID'S Market Seller</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 mt-4 text-center">
+            <div className="bg-white text-black rounded-xl p-3">
+              <p className="text-2xl font-bold">{myProducts.length}</p>
+              <p className="text-sm text-gray-500">Products</p>
+            </div>
+            <div className="bg-white text-black rounded-xl p-3">
+              <p className="text-2xl font-bold">GH₵ {shopTotal}</p>
+              <p className="text-sm text-gray-500">Total Value</p>
+            </div>
+          </div>
+          <Link href="/sell" className="mt-4 block text-center bg-yellow-400 text-black font-bold py-3 rounded-full">+ Add New Product</Link>
+        </section>
+      )}
+
       <div className="p-4 flex gap-2 flex-wrap">
         {categories.map((cat) => (
           <button key={cat} onClick={() => { setCategory(cat); setVisible(8); }} className={category === cat ? "bg-green-700 text-white px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow"}>{cat}</button>
@@ -195,6 +208,7 @@ export default function Home() {
       </div>
 
       {showFavorites && <h2 className="px-4 font-bold text-xl">❤️ My Favorites</h2>}
+      {showShop && <h2 className="px-4 font-bold text-xl">My Products</h2>}
 
       <section className="px-4 pb-4 grid grid-cols-2 md:grid-cols-3 gap-4">
         {filteredProducts.slice(0, visible).map((product) => (
@@ -222,7 +236,13 @@ export default function Home() {
           <button onClick={() => setVisible(visible + 8)} className="bg-green-700 text-white font-bold px-6 py-3 rounded-full">Show More Products</button>
         </div>
       )}
-      {filteredProducts.length === 0 && <p className="text-center text-gray-500 pb-8">{showFavorites ? "No favorites yet. Tap 🤍 on a product to save it." : "No product found"}</p>}
+
+      {filteredProducts.length === 0 && (
+        <div className="text-center pb-8 px-4">
+          <p className="text-gray-500">{showShop ? "Your shop is empty. Post your first product!" : showFavorites ? "No favorites yet. Tap 🤍 on a product to save it." : "No product found"}</p>
+          {showShop && <Link href="/sell" className="inline-block mt-3 bg-green-700 text-white font-bold px-6 py-3 rounded-full">+ Sell First Product</Link>}
+        </div>
+      )}
 
       {selected && (
         <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
