@@ -3,10 +3,31 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
+const ghanaLocations = {
+  "Greater Accra": ["Ablekuma Central", "Ablekuma North", "Ablekuma West", "Accra Metropolitan", "Ada East", "Ada West", "Adentan", "Ashaiman", "Ayawaso Central", "Ayawaso East", "Ayawaso North", "Ayawaso West", "Ga Central", "Ga East", "Ga North", "Ga South", "Ga West", "Korle Klottey", "Kpone Katamanso", "Krowor", "La Dade Kotopon", "La Nkwantanang Madina", "Ledzokuku", "Ningo Prampram", "Okaikwei North", "Shai Osudoku", "Tema Metropolitan", "Tema West", "Weija Gbawe"],
+  "Ashanti": ["Adansi Asokwa", "Adansi North", "Adansi South", "Afigya Kwabre North", "Afigya Kwabre South", "Ahafo Ano North", "Ahafo Ano South East", "Ahafo Ano South West", "Akrofuom", "Amansie Central", "Amansie South", "Amansie West", "Asante Akim Central", "Asante Akim North", "Asante Akim South", "Asokore Mampong", "Asokwa", "Atwima Kwanwoma", "Atwima Mponua", "Atwima Nwabiagya", "Atwima Nwabiagya North", "Bekwai", "Bosome Freho", "Bosomtwe", "Ejisu", "Ejura Sekyedumase", "Juaben", "Kwabre East", "Kwadaso", "Kumasi Metropolitan", "Mampong", "Obuasi East", "Obuasi Municipal", "Offinso Municipal", "Offinso North", "Oforikrom", "Old Tafo", "Sekyere Afram Plains", "Sekyere Central", "Sekyere East", "Sekyere Kumawu", "Sekyere South", "Suame"],
+  "Eastern": ["Abuakwa North", "Abuakwa South", "Achiase", "Akuapem North", "Akuapem South", "Akyemansa", "Asene Manso Akroso", "Asuogyaman", "Atiwa East", "Atiwa West", "Ayensuano", "Birim Central", "Birim North", "Birim South", "Denkyembour", "Fanteakwa North", "Fanteakwa South", "Kwaebibirem", "Kwahu Afram Plains North", "Kwahu Afram Plains South", "Kwahu East", "Kwahu South", "Kwahu West", "Lower Manya Krobo", "New Juaben North", "New Juaben South", "Nsawam Adoagyiri", "Okere", "Suhum", "Upper Manya Krobo", "Upper West Akim", "West Akim", "Yilo Krobo"],
+  "Central": ["Abura Asebu Kwamankese", "Agona East", "Agona West", "Ajumako Enyan Essiam", "Asikuma Odoben Brakwa", "Assin Central", "Assin North", "Assin South", "Awutu Senya East", "Awutu Senya West", "Cape Coast Metropolitan", "Effutu", "Ekumfi", "Gomoa Central", "Gomoa East", "Gomoa West", "Komenda Edina Eguafo Abirem", "Mfantseman", "Twifo Atti Morkwa", "Twifo Hemang Lower Denkyira", "Upper Denkyira East", "Upper Denkyira West"],
+  "Western": ["Ahanta West", "Amenfi Central", "Amenfi East", "Amenfi West", "Effia Kwesimintsim", "Ellembelle", "Jomoro", "Mpohor", "Nzema East", "Prestea Huni Valley", "Sekondi Takoradi Metropolitan", "Shama", "Tarkwa Nsuaem", "Wassa East"],
+  "Western North": ["Aowin", "Bia East", "Bia West", "Bibiani Anhwiaso Bekwai", "Bodi", "Juaboso", "Sefwi Akontombra", "Sefwi Wiawso", "Suaman"],
+  "Volta": ["Adaklu", "Afadzato South", "Agotime Ziope", "Akatsi North", "Akatsi South", "Anloga", "Central Tongu", "Ho Municipal", "Ho West", "Hohoe", "Keta", "Ketu North", "Ketu South", "Kpando", "North Dayi", "North Tongu", "South Dayi", "South Tongu"],
+  "Oti": ["Biakoye", "Guan", "Jasikan", "Kadjebi", "Krachi East", "Krachi Nchumuru", "Krachi West", "Nkwanta North", "Nkwanta South"],
+  "Bono": ["Banda", "Berekum East", "Berekum West", "Dormaa Central", "Dormaa East", "Dormaa West", "Jaman North", "Jaman South", "Sunyani Municipal", "Sunyani West", "Tain", "Wenchi"],
+  "Bono East": ["Atebubu Amantin", "Kintampo North", "Kintampo South", "Nkoranza North", "Nkoranza South", "Pru East", "Pru West", "Sene East", "Sene West", "Techiman Municipal", "Techiman North"],
+  "Ahafo": ["Asunafo North", "Asunafo South", "Asutifi North", "Asutifi South", "Tano North", "Tano South"],
+  "Northern": ["Gushegu", "Karaga", "Kpandai", "Kumbungu", "Mion", "Nanumba North", "Nanumba South", "Nanton", "Saboba", "Sagnarigu", "Savelugu", "Tamale Metropolitan", "Tatale Sanguli", "Tolon", "Yendi", "Zabzugu"],
+  "Savannah": ["Bole", "Central Gonja", "East Gonja", "North East Gonja", "North Gonja", "Sawla Tuna Kalba", "West Gonja"],
+  "North East": ["Bunkpurugu Nyankpanduri", "Chereponi", "East Mamprusi", "Mamprugu Moagduri", "West Mamprusi", "Yunyoo Nasuan"],
+  "Upper East": ["Bawku Municipal", "Bawku West", "Binduri", "Bolgatanga East", "Bolgatanga Municipal", "Bongo", "Builsa North", "Builsa South", "Garu", "Kassena Nankana East", "Kassena Nankana West", "Nabdam", "Pusiga", "Talensi", "Tempane"],
+  "Upper West": ["Daffiama Bussie Issa", "Jirapa", "Lambussie Karni", "Lawra", "Nadowli Kaleo", "Nandom", "Sissala East", "Sissala West", "Wa East", "Wa Municipal", "Wa West"],
+};
+
 export default function SellPage() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
-  const [location, setLocation] = useState("");
+  const [region, setRegion] = useState("Greater Accra");
+  const [district, setDistrict] = useState(ghanaLocations["Greater Accra"][0]);
+  const [town, setTown] = useState("");
   const [delivery, setDelivery] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -51,7 +72,10 @@ export default function SellPage() {
       id: Date.now(),
       name,
       price: Number(price),
-      location,
+      region,
+      district,
+      town,
+      location: town + ", " + district + ", " + region,
       delivery: Number(delivery || 0),
       phone,
       email,
@@ -92,7 +116,20 @@ export default function SellPage() {
       <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow p-4 mt-4 space-y-3 max-w-xl mx-auto">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Product name" className="w-full border p-3 rounded" required />
         <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price GH₵" className="w-full border p-3 rounded" required />
-        <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location e.g. Osu, Accra" className="w-full border p-3 rounded" required />
+
+        <label className="block font-bold text-sm">📍 Region</label>
+        <select value={region} onChange={(e) => { setRegion(e.target.value); setDistrict(ghanaLocations[e.target.value][0]); }} className="w-full border p-3 rounded bg-green-50">
+          {Object.keys(ghanaLocations).map((r) => <option key={r} value={r}>{r} Region</option>)}
+        </select>
+
+        <label className="block font-bold text-sm">📍 District</label>
+        <select value={district} onChange={(e) => setDistrict(e.target.value)} className="w-full border p-3 rounded bg-green-50">
+          {ghanaLocations[region].map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
+
+        <label className="block font-bold text-sm">📍 Town / Area</label>
+        <input value={town} onChange={(e) => setTown(e.target.value)} placeholder="Town e.g. Madina, Osu, Spintex, Adum" className="w-full border p-3 rounded" required />
+
         <input type="number" value={delivery} onChange={(e) => setDelivery(e.target.value)} placeholder="Delivery fee GH₵ (0 = Free)" className="w-full border p-3 rounded" />
         <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone / WhatsApp number" className="w-full border p-3 rounded" required />
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full border p-3 rounded" />
@@ -100,26 +137,12 @@ export default function SellPage() {
 
         <label className="block font-bold text-sm">Category</label>
         <select value={category} onChange={(e) => { setCategory(e.target.value); setSubcategory(subcategories[e.target.value][0]); }} className="w-full border p-3 rounded bg-white">
-          <option>Phones</option>
-          <option>Fashion</option>
-          <option>Electronics</option>
-          <option>Home</option>
-          <option>Cars</option>
-          <option>Beauty</option>
-          <option>Food</option>
-          <option>Sports</option>
-          <option>Baby & Kids</option>
-          <option>Building</option>
-          <option>Agriculture</option>
-          <option>Education</option>
-          <option>Services</option>
+          <option>Phones</option><option>Fashion</option><option>Electronics</option><option>Home</option><option>Cars</option><option>Beauty</option><option>Food</option><option>Sports</option><option>Baby & Kids</option><option>Building</option><option>Agriculture</option><option>Education</option><option>Services</option>
         </select>
 
         <label className="block font-bold text-sm">Subcategory</label>
         <select value={subcategory} onChange={(e) => setSubcategory(e.target.value)} className="w-full border p-3 rounded bg-yellow-50">
-          {(subcategories[category] || ["Other"]).map((sub) => (
-            <option key={sub} value={sub}>{sub}</option>
-          ))}
+          {(subcategories[category] || ["Other"]).map((sub) => <option key={sub} value={sub}>{sub}</option>)}
         </select>
 
         <label className="block font-bold text-sm">Product Image</label>
@@ -128,14 +151,7 @@ export default function SellPage() {
 
         <label className="block font-bold text-sm">Emoji</label>
         <select value={emoji} onChange={(e) => setEmoji(e.target.value)} className="w-full border p-3 rounded bg-white">
-          <option value="🛍️">🛍️ General</option>
-          <option value="📱">📱 Phone</option>
-          <option value="👟">👟 Fashion</option>
-          <option value="📺">📺 Electronics</option>
-          <option value="🚗">🚗 Car</option>
-          <option value="📚">📚 Education</option>
-          <option value="🍚">🍚 Food</option>
-          <option value="💄">💄 Beauty</option>
+          <option value="🛍️">🛍️ General</option><option value="📱">📱 Phone</option><option value="👟">👟 Fashion</option><option value="📺">📺 Electronics</option><option value="🚗">🚗 Car</option><option value="📚">📚 Education</option><option value="🍚">🍚 Food</option><option value="💄">💄 Beauty</option>
         </select>
 
         <button className="w-full bg-green-700 text-white py-3 rounded font-bold">Post Product</button>
