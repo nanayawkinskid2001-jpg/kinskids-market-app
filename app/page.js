@@ -12,12 +12,26 @@ export default function Home() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [visible, setVisible] = useState(8);
   const [selected, setSelected] = useState(null);
+  const [favorites, setFavorites] = useState([]);
+  const [showFavorites, setShowFavorites] = useState(false);
 
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
     setMyProducts(saved);
     setLoggedIn(localStorage.getItem("kinskidLoggedIn") === "yes");
+    setFavorites(JSON.parse(localStorage.getItem("kinskidFavorites") || "[]"));
   }, []);
+
+  function toggleFavorite(id) {
+    let updated;
+    if (favorites.includes(id)) {
+      updated = favorites.filter((f) => f !== id);
+    } else {
+      updated = [...favorites, id];
+    }
+    setFavorites(updated);
+    localStorage.setItem("kinskidFavorites", JSON.stringify(updated));
+  }
 
   function signOut() {
     localStorage.removeItem("kinskidLoggedIn");
@@ -106,7 +120,8 @@ export default function Home() {
   const filteredProducts = products.filter((product) => {
     const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "All" || product.category === category;
-    return matchesSearch && matchesCategory;
+    const matchesFavorite = !showFavorites || favorites.includes(product.id);
+    return matchesSearch && matchesCategory && matchesFavorite;
   });
 
   function whatsappLink(product) {
@@ -128,8 +143,9 @@ export default function Home() {
         </div>
         <p className="text-sm mt-1">Buy and sell anything in Ghana</p>
         <nav className="flex gap-2 mt-3 font-bold text-sm flex-wrap">
-          <Link href="/" className="bg-white text-green-700 px-4 py-2 rounded-full">Home</Link>
+          <button onClick={() => { setShowFavorites(false); setCategory("All"); }} className="bg-white text-green-700 px-4 py-2 rounded-full">Home</button>
           <Link href="/sell" className="bg-yellow-400 text-black px-4 py-2 rounded-full">Sell</Link>
+          <button onClick={() => { setShowFavorites(!showFavorites); setVisible(8); }} className={showFavorites ? "bg-red-600 text-white px-4 py-2 rounded-full" : "bg-pink-500 text-white px-4 py-2 rounded-full"}>❤️ Favorites ({favorites.length})</button>
           {loggedIn ? (
             <button onClick={signOut} className="bg-red-600 text-white px-4 py-2 rounded-full">Sign Out</button>
           ) : (
@@ -148,9 +164,12 @@ export default function Home() {
         ))}
       </div>
 
+      {showFavorites && <h2 className="px-4 font-bold text-xl">❤️ My Favorites</h2>}
+
       <section className="px-4 pb-4 grid grid-cols-2 md:grid-cols-3 gap-4">
         {filteredProducts.slice(0, visible).map((product) => (
-          <div key={product.id} className="bg-white rounded-xl p-4 shadow">
+          <div key={product.id} className="bg-white rounded-xl p-4 shadow relative">
+            <button onClick={() => toggleFavorite(product.id)} className="absolute top-2 right-2 z-10 bg-white shadow w-10 h-10 rounded-full text-xl">{favorites.includes(product.id) ? "❤️" : "🤍"}</button>
             <img onClick={() => setSelected(product)} src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-full h-32 object-cover rounded bg-gray-200 cursor-pointer" />
             <h2 onClick={() => setSelected(product)} className="font-bold mt-2 cursor-pointer">{product.name}</h2>
             <p className="text-green-700 font-bold">GH₵ {product.price}</p>
@@ -170,7 +189,7 @@ export default function Home() {
           <button onClick={() => setVisible(visible + 8)} className="bg-green-700 text-white font-bold px-6 py-3 rounded-full">Show More Products</button>
         </div>
       )}
-      {filteredProducts.length === 0 && <p className="text-center text-gray-500 pb-8">No product found</p>}
+      {filteredProducts.length === 0 && <p className="text-center text-gray-500 pb-8">{showFavorites ? "No favorites yet. Tap 🤍 on a product to save it." : "No product found"}</p>}
 
       {selected && (
         <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
@@ -187,7 +206,8 @@ export default function Home() {
               <p><b>Delivery:</b> {selected.delivery === 0 ? "Free" : "GH₵ " + selected.delivery}</p>
               <p><b>Total with delivery:</b> GH₵ {Number(selected.price) + Number(selected.delivery || 0)}</p>
               <p className="mt-3 text-gray-600">{selected.description || "Quality " + selected.name + " available in " + selected.location + ". Chat or call the seller to confirm availability before payment. Meet in a safe public place."}</p>
-              <div className="grid grid-cols-2 gap-3 mt-5">
+              <button onClick={() => toggleFavorite(selected.id)} className="mt-4 w-full bg-pink-500 text-white font-bold py-3 rounded">{favorites.includes(selected.id) ? "❤️ Saved to Favorites" : "🤍 Save to Favorites"}</button>
+              <div className="grid grid-cols-2 gap-3 mt-3">
                 <a href={"tel:" + (selected.phone || "0240000000")} className="text-center bg-blue-600 text-white font-bold py-3 rounded">📞 Call Seller</a>
                 <a href={whatsappLink(selected)} target="_blank" className="text-center bg-green-700 text-white font-bold py-3 rounded">WhatsApp</a>
               </div>
