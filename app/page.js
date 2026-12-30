@@ -17,6 +17,9 @@ export default function Home() {
   const [showShop, setShowShop] = useState(false);
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({ name: "", price: "", location: "", delivery: "", phone: "", category: "Phones", description: "" });
+  const [sort, setSort] = useState("default");
+  const [locationFilter, setLocationFilter] = useState("All Locations");
+  const [maxPrice, setMaxPrice] = useState("");
 
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
@@ -63,6 +66,7 @@ export default function Home() {
   }
 
   const categories = ["All", "Phones", "Fashion", "Electronics", "Home", "Cars", "Beauty", "Food", "Sports", "Baby & Kids", "Building", "Agriculture", "Education", "Services"];
+  const locations = ["All Locations", "Accra", "Kumasi", "Tema", "Takoradi", "Tamale", "Ho", "Madina", "Spintex", "Osu", "Legon"];
 
   const sampleProducts = [
     { id: 1, name: "iPhone 13", price: 4500, location: "Osu, Accra", delivery: 30, image: img("1592750475338-74cb14b21085"), category: "Phones", phone: "0240000000" },
@@ -135,13 +139,20 @@ export default function Home() {
   const products = [...myProducts, ...sampleProducts];
   const shopTotal = myProducts.reduce((sum, p) => sum + Number(p.price || 0), 0);
 
-  const filteredProducts = products.filter((product) => {
+  let filteredProducts = products.filter((product) => {
     const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "All" || product.category === category;
     const matchesFavorite = !showFavorites || favorites.includes(product.id);
     const matchesShop = !showShop || myProducts.some((p) => p.id === product.id);
-    return matchesSearch && matchesCategory && matchesFavorite && matchesShop;
+    const matchesLocation = locationFilter === "All Locations" || (product.location || "").toLowerCase().includes(locationFilter.toLowerCase());
+    const matchesPrice = !maxPrice || Number(product.price) <= Number(maxPrice);
+    return matchesSearch && matchesCategory && matchesFavorite && matchesShop && matchesLocation && matchesPrice;
   });
+
+  if (sort === "low") filteredProducts = [...filteredProducts].sort((a, b) => Number(a.price) - Number(b.price));
+  if (sort === "high") filteredProducts = [...filteredProducts].sort((a, b) => Number(b.price) - Number(a.price));
+  if (sort === "name") filteredProducts = [...filteredProducts].sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "free") filteredProducts = [...filteredProducts].sort((a, b) => Number(a.delivery || 0) - Number(b.delivery || 0));
 
   function whatsappLink(product) {
     let phone = (product.phone || "0240000000").replace(/\D/g, "");
@@ -164,8 +175,8 @@ export default function Home() {
         <nav className="flex gap-2 mt-3 font-bold text-sm flex-wrap">
           <button onClick={() => { setShowFavorites(false); setShowShop(false); setCategory("All"); }} className="bg-white text-green-700 px-4 py-2 rounded-full">Home</button>
           <Link href="/sell" className="bg-yellow-400 text-black px-4 py-2 rounded-full">Sell</Link>
-          <button onClick={() => { setShowShop(!showShop); setShowFavorites(false); setVisible(8); }} className={showShop ? "bg-orange-600 text-white px-4 py-2 rounded-full" : "bg-orange-500 text-white px-4 py-2 rounded-full"}>🏪 My Shop ({myProducts.length})</button>
-          <button onClick={() => { setShowFavorites(!showFavorites); setShowShop(false); setVisible(8); }} className={showFavorites ? "bg-red-600 text-white px-4 py-2 rounded-full" : "bg-pink-500 text-white px-4 py-2 rounded-full"}>❤️ Favorites ({favorites.length})</button>
+          <button onClick={() => { setShowShop(!showShop); setShowFavorites(false); setVisible(8); }} className="bg-orange-500 text-white px-4 py-2 rounded-full">🏪 My Shop ({myProducts.length})</button>
+          <button onClick={() => { setShowFavorites(!showFavorites); setShowShop(false); setVisible(8); }} className="bg-pink-500 text-white px-4 py-2 rounded-full">❤️ Favorites ({favorites.length})</button>
           {loggedIn ? (
             <button onClick={signOut} className="bg-red-600 text-white px-4 py-2 rounded-full">Sign Out</button>
           ) : (
@@ -182,20 +193,11 @@ export default function Home() {
         <section className="m-4 bg-orange-500 text-white rounded-2xl p-5 shadow">
           <div className="flex items-center gap-3">
             <div className="bg-white text-orange-600 font-bold text-3xl w-14 h-14 rounded-full flex items-center justify-center">K</div>
-            <div>
-              <h2 className="text-2xl font-bold">🏪 My Shop</h2>
-              <p className="text-sm">KINSKID'S Market Seller</p>
-            </div>
+            <div><h2 className="text-2xl font-bold">🏪 My Shop</h2><p className="text-sm">KINSKID'S Market Seller</p></div>
           </div>
           <div className="grid grid-cols-2 gap-3 mt-4 text-center">
-            <div className="bg-white text-black rounded-xl p-3">
-              <p className="text-2xl font-bold">{myProducts.length}</p>
-              <p className="text-sm text-gray-500">Products</p>
-            </div>
-            <div className="bg-white text-black rounded-xl p-3">
-              <p className="text-2xl font-bold">GH₵ {shopTotal}</p>
-              <p className="text-sm text-gray-500">Total Value</p>
-            </div>
+            <div className="bg-white text-black rounded-xl p-3"><p className="text-2xl font-bold">{myProducts.length}</p><p className="text-sm text-gray-500">Products</p></div>
+            <div className="bg-white text-black rounded-xl p-3"><p className="text-2xl font-bold">GH₵ {shopTotal}</p><p className="text-sm text-gray-500">Total Value</p></div>
           </div>
           <Link href="/sell" className="mt-4 block text-center bg-yellow-400 text-black font-bold py-3 rounded-full">+ Add New Product</Link>
         </section>
@@ -206,6 +208,27 @@ export default function Home() {
           <button key={cat} onClick={() => { setCategory(cat); setVisible(8); }} className={category === cat ? "bg-green-700 text-white px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow"}>{cat}</button>
         ))}
       </div>
+
+      <section className="mx-4 mb-4 bg-white rounded-xl p-4 shadow">
+        <h2 className="font-bold mb-3">🔍 Sort & Filter</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <select value={sort} onChange={(e) => { setSort(e.target.value); setVisible(8); }} className="border p-3 rounded bg-white w-full">
+            <option value="default">Sort: Default</option>
+            <option value="low">Price: Cheapest First</option>
+            <option value="high">Price: Expensive First</option>
+            <option value="name">Name: A to Z</option>
+            <option value="free">Delivery: Free First</option>
+          </select>
+          <select value={locationFilter} onChange={(e) => { setLocationFilter(e.target.value); setVisible(8); }} className="border p-3 rounded bg-white w-full">
+            {locations.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
+          </select>
+          <input type="number" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setVisible(8); }} placeholder="Max price GH₵ e.g. 500" className="border p-3 rounded w-full" />
+        </div>
+        <div className="flex justify-between items-center mt-3">
+          <p className="text-sm text-gray-500">{filteredProducts.length} product(s) found</p>
+          <button onClick={() => { setSort("default"); setLocationFilter("All Locations"); setMaxPrice(""); setSearch(""); setCategory("All"); }} className="bg-red-600 text-white font-bold px-4 py-2 rounded-full text-sm">Clear Filters</button>
+        </div>
+      </section>
 
       {showFavorites && <h2 className="px-4 font-bold text-xl">❤️ My Favorites</h2>}
       {showShop && <h2 className="px-4 font-bold text-xl">My Products</h2>}
@@ -232,14 +255,12 @@ export default function Home() {
       </section>
 
       {visible < filteredProducts.length && (
-        <div className="text-center pb-8">
-          <button onClick={() => setVisible(visible + 8)} className="bg-green-700 text-white font-bold px-6 py-3 rounded-full">Show More Products</button>
-        </div>
+        <div className="text-center pb-8"><button onClick={() => setVisible(visible + 8)} className="bg-green-700 text-white font-bold px-6 py-3 rounded-full">Show More Products</button></div>
       )}
 
       {filteredProducts.length === 0 && (
         <div className="text-center pb-8 px-4">
-          <p className="text-gray-500">{showShop ? "Your shop is empty. Post your first product!" : showFavorites ? "No favorites yet. Tap 🤍 on a product to save it." : "No product found"}</p>
+          <p className="text-gray-500">{showShop ? "Your shop is empty. Post your first product!" : showFavorites ? "No favorites yet. Tap 🤍 on a product to save it." : "No product found. Try clear filters."}</p>
           {showShop && <Link href="/sell" className="inline-block mt-3 bg-green-700 text-white font-bold px-6 py-3 rounded-full">+ Sell First Product</Link>}
         </div>
       )}
@@ -249,10 +270,7 @@ export default function Home() {
           <div className="bg-white rounded-2xl max-w-md w-full max-h-screen overflow-y-auto">
             <img src={selected.image} alt={selected.name} className="w-full h-64 object-cover rounded-t-2xl" />
             <div className="p-5">
-              <div className="flex justify-between items-start">
-                <h2 className="text-2xl font-bold">{selected.name}</h2>
-                <button onClick={() => setSelected(null)} className="bg-red-600 text-white font-bold w-9 h-9 rounded-full">X</button>
-              </div>
+              <div className="flex justify-between items-start"><h2 className="text-2xl font-bold">{selected.name}</h2><button onClick={() => setSelected(null)} className="bg-red-600 text-white font-bold w-9 h-9 rounded-full">X</button></div>
               <p className="text-green-700 text-2xl font-bold mt-2">GH₵ {selected.price}</p>
               <p className="mt-3"><b>Category:</b> {selected.category}</p>
               <p><b>Location:</b> {selected.location}</p>
@@ -260,9 +278,7 @@ export default function Home() {
               <p><b>Total with delivery:</b> GH₵ {Number(selected.price) + Number(selected.delivery || 0)}</p>
               <p className="mt-3 text-gray-600">{selected.description || "Quality " + selected.name + " available in " + selected.location + ". Chat or call the seller to confirm availability before payment. Meet in a safe public place."}</p>
               <button onClick={() => toggleFavorite(selected.id)} className="mt-4 w-full bg-pink-500 text-white font-bold py-3 rounded">{favorites.includes(selected.id) ? "❤️ Saved to Favorites" : "🤍 Save to Favorites"}</button>
-              {myProducts.some((p) => p.id === selected.id) && (
-                <button onClick={() => startEdit(selected)} className="mt-3 w-full bg-blue-600 text-white font-bold py-3 rounded">✏️ Edit This Product</button>
-              )}
+              {myProducts.some((p) => p.id === selected.id) && <button onClick={() => startEdit(selected)} className="mt-3 w-full bg-blue-600 text-white font-bold py-3 rounded">✏️ Edit This Product</button>}
               <div className="grid grid-cols-2 gap-3 mt-3">
                 <a href={"tel:" + (selected.phone || "0240000000")} className="text-center bg-blue-600 text-white font-bold py-3 rounded">📞 Call Seller</a>
                 <a href={whatsappLink(selected)} target="_blank" className="text-center bg-green-700 text-white font-bold py-3 rounded">WhatsApp</a>
@@ -276,10 +292,7 @@ export default function Home() {
       {editing && (
         <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full max-h-screen overflow-y-auto p-5">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold">✏️ Edit Product</h2>
-              <button onClick={() => setEditing(null)} className="bg-red-600 text-white font-bold w-9 h-9 rounded-full">X</button>
-            </div>
+            <div className="flex justify-between items-center"><h2 className="text-2xl font-bold">✏️ Edit Product</h2><button onClick={() => setEditing(null)} className="bg-red-600 text-white font-bold w-9 h-9 rounded-full">X</button></div>
             <label className="block mt-4 font-bold text-sm">Product Name</label>
             <input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className="w-full border p-3 rounded mt-1" />
             <label className="block mt-3 font-bold text-sm">Price GH₵</label>
