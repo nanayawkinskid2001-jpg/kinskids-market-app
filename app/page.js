@@ -80,6 +80,12 @@ export default function Home() {
             + Sell
           </Link>
         </div>
+        <nav className="flex flex-wrap gap-2 mt-3">
+  <Link href="/" className="bg-white text-green-700 px-4 py-2 rounded-full font-bold">Home</Link>
+  <Link href="/sell" className="bg-yellow-400 text-black px-4 py-2 rounded-full font-bold">Sell</Link>
+  <Link href="/login" className="bg-white text-green-700 px-4 py-2 rounded-full font-bold">Login</Link>
+  <Link href="/register" className="bg-white text-green-700 px-4 py-2 rounded-full font-bold">Register</Link>
+</nav>
         <p className="text-sm mt-1">Buy and sell anything in Ghana</p>
         <input
           value={search}
