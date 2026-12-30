@@ -1,16 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function SellPage() {
-   const router = useRouter();
-    useEffect(() => {
-    if (localStorage.getItem("kinskidLoggedIn") !== "yes") {
-      alert("Please login first before selling");
-      router.push("/login");
-    }
-  }, []);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [location, setLocation] = useState("");
@@ -19,8 +12,30 @@ export default function SellPage() {
   const [email, setEmail] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Phones");
+  const [subcategory, setSubcategory] = useState("iPhone");
   const [emoji, setEmoji] = useState("🛍️");
   const [image, setImage] = useState("");
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  const subcategories = {
+    Phones: ["iPhone", "Samsung", "Tecno", "Infinix", "Nokia", "Itel", "Xiaomi", "Other"],
+    Fashion: ["Shoes", "Bags", "Men", "Women", "Jeans", "Watches", "Other"],
+    Electronics: ["TV", "Laptop", "Audio", "Kitchen", "Fridge", "AC", "Other"],
+    Home: ["Sofa", "Beds", "Tables", "Wardrobes", "Fans", "Decor", "Other"],
+    Cars: ["Toyota", "Honda", "Hyundai", "Kia", "Nissan", "SUV", "Other"],
+    Beauty: ["Skincare", "Hair", "Perfume", "Makeup", "Men", "Other"],
+    Food: ["Rice & Grains", "Oil", "Fish & Meat", "Spices", "Honey", "Drinks", "Other"],
+    Sports: ["Football", "Gym", "Yoga", "Bicycle", "Jerseys", "Other"],
+    "Baby & Kids": ["Diapers", "Shoes", "Strollers", "Toys", "Bags", "Clothes", "Other"],
+    Building: ["Cement", "Iron Rods", "Paint", "Tiles", "Roofing", "Blocks", "Other"],
+    Agriculture: ["Fertilizer", "Seeds", "Poultry", "Tools", "Seedlings", "Livestock", "Other"],
+    Education: ["Books", "Pens", "Pencils", "Calculator", "Bags", "Other"],
+    Services: ["Plumber", "Electrician", "Cleaning", "Mechanic", "Hair", "Catering", "Other"],
+  };
+
+  useEffect(() => {
+    setLoggedIn(localStorage.getItem("kinskidLoggedIn") === "yes");
+  }, []);
 
   function handleImage(e) {
     const file = e.target.files[0];
@@ -32,48 +47,59 @@ export default function SellPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
-
     const newProduct = {
       id: Date.now(),
       name,
       price: Number(price),
       location,
-      delivery: Number(delivery),
+      delivery: Number(delivery || 0),
       phone,
       email,
       description,
       category,
+      subcategory,
       emoji,
-      image,
+      image: image || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300&q=60&auto=format&fit=crop",
     };
-
-    const oldProducts = JSON.parse(localStorage.getItem("myProducts") || "[]");
-    localStorage.setItem("myProducts", JSON.stringify([newProduct, ...oldProducts]));
-
+    const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
+    saved.unshift(newProduct);
+    localStorage.setItem("myProducts", JSON.stringify(saved));
     alert("Product posted successfully!");
-    router.push("/");
+    window.location.href = "/";
+  }
+
+  if (!loggedIn) {
+    return (
+      <main className="min-h-screen bg-gray-100 text-black p-6 text-center">
+        <h1 className="text-3xl font-bold text-green-700">KINSKID'S Market</h1>
+        <div className="bg-white rounded-2xl shadow p-6 mt-8 max-w-md mx-auto">
+          <p className="text-5xl">🔒</p>
+          <h2 className="text-2xl font-bold mt-3">Login Required</h2>
+          <p className="text-gray-500 mt-2">You must login before you can sell a product.</p>
+          <Link href="/login" className="mt-5 block bg-green-700 text-white font-bold py-3 rounded">Login</Link>
+          <Link href="/register" className="mt-3 block bg-purple-600 text-white font-bold py-3 rounded">Register</Link>
+          <Link href="/" className="mt-3 block bg-gray-200 font-bold py-3 rounded">Back Home</Link>
+        </div>
+      </main>
+    );
   }
 
   return (
     <main className="min-h-screen bg-gray-100 text-black p-4">
-      <h1 className="text-2xl font-bold mb-4">Sell on KINSKID'S Market</h1>
+      <h1 className="text-3xl font-bold text-green-700">Sell Product</h1>
+      <p className="text-gray-500">Post your product on KINSKID'S Market</p>
 
-      <form onSubmit={handleSubmit} className="bg-white p-4 rounded-xl shadow space-y-3 max-w-lg mx-auto">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Product name, e.g. iPhone 14" required className="w-full p-3 border rounded" />
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description, e.g. 128GB, battery 89%, no crack, comes with charger" rows={4} className="w-full p-3 border rounded" />
-        <input value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price in GH₵" type="number" required className="w-full p-3 border rounded" />
-        <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location, e.g. Osu, Accra" required className="w-full p-3 border rounded" />
-        <input value={delivery} onChange={(e) => setDelivery(e.target.value)} placeholder="Delivery fee, 0 for free" type="number" required className="w-full p-3 border rounded" />
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone / WhatsApp number, e.g. 0241234567" required className="w-full p-3 border rounded" />
-        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email, e.g. you@gmail.com" type="email" className="w-full p-3 border rounded" />
+      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow p-4 mt-4 space-y-3 max-w-xl mx-auto">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Product name" className="w-full border p-3 rounded" required />
+        <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price GH₵" className="w-full border p-3 rounded" required />
+        <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location e.g. Osu, Accra" className="w-full border p-3 rounded" required />
+        <input type="number" value={delivery} onChange={(e) => setDelivery(e.target.value)} placeholder="Delivery fee GH₵ (0 = Free)" className="w-full border p-3 rounded" />
+        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone / WhatsApp number" className="w-full border p-3 rounded" required />
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full border p-3 rounded" />
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Product description" className="w-full border p-3 rounded" rows="3" />
 
-        <div className="border rounded p-3">
-          <p className="text-sm font-bold mb-2">Product photo</p>
-          <input type="file" accept="image/*" onChange={handleImage} className="w-full" />
-          {image && <img src={image} alt="Preview" className="mt-3 w-full h-48 object-cover rounded" />}
-        </div>
-
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full p-3 border rounded bg-white">
+        <label className="block font-bold text-sm">Category</label>
+        <select value={category} onChange={(e) => { setCategory(e.target.value); setSubcategory(subcategories[e.target.value][0]); }} className="w-full border p-3 rounded bg-white">
           <option>Phones</option>
           <option>Fashion</option>
           <option>Electronics</option>
@@ -89,7 +115,19 @@ export default function SellPage() {
           <option>Services</option>
         </select>
 
-        <select value={emoji} onChange={(e) => setEmoji(e.target.value)} className="w-full p-3 border rounded bg-white">
+        <label className="block font-bold text-sm">Subcategory</label>
+        <select value={subcategory} onChange={(e) => setSubcategory(e.target.value)} className="w-full border p-3 rounded bg-yellow-50">
+          {(subcategories[category] || ["Other"]).map((sub) => (
+            <option key={sub} value={sub}>{sub}</option>
+          ))}
+        </select>
+
+        <label className="block font-bold text-sm">Product Image</label>
+        <input type="file" accept="image/*" onChange={handleImage} className="w-full border p-3 rounded" />
+        {image && <img src={image} alt="Preview" className="w-full h-48 object-cover rounded" />}
+
+        <label className="block font-bold text-sm">Emoji</label>
+        <select value={emoji} onChange={(e) => setEmoji(e.target.value)} className="w-full border p-3 rounded bg-white">
           <option value="🛍️">🛍️ General</option>
           <option value="📱">📱 Phone</option>
           <option value="👟">👟 Fashion</option>
@@ -100,9 +138,7 @@ export default function SellPage() {
           <option value="💄">💄 Beauty</option>
         </select>
 
-        <button className="w-full bg-green-700 text-white py-3 rounded font-bold">
-          Post Product
-        </button>
+        <button className="w-full bg-green-700 text-white py-3 rounded font-bold">Post Product</button>
       </form>
     </main>
   );
