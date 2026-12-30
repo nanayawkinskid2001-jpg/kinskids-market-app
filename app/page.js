@@ -11,6 +11,7 @@ export default function Home() {
   const [myProducts, setMyProducts] = useState([]);
   const [loggedIn, setLoggedIn] = useState(false);
   const [visible, setVisible] = useState(8);
+  const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
@@ -28,6 +29,7 @@ export default function Home() {
     const updated = myProducts.filter((p) => p.id !== id);
     setMyProducts(updated);
     localStorage.setItem("myProducts", JSON.stringify(updated));
+    setSelected(null);
   }
 
   const categories = ["All", "Phones", "Fashion", "Electronics", "Home", "Cars", "Beauty", "Food", "Sports", "Baby & Kids", "Building", "Agriculture", "Education", "Services"];
@@ -149,12 +151,13 @@ export default function Home() {
       <section className="px-4 pb-4 grid grid-cols-2 md:grid-cols-3 gap-4">
         {filteredProducts.slice(0, visible).map((product) => (
           <div key={product.id} className="bg-white rounded-xl p-4 shadow">
-            <img src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-full h-32 object-cover rounded bg-gray-200" />
-            <h2 className="font-bold mt-2">{product.name}</h2>
+            <img onClick={() => setSelected(product)} src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-full h-32 object-cover rounded bg-gray-200 cursor-pointer" />
+            <h2 onClick={() => setSelected(product)} className="font-bold mt-2 cursor-pointer">{product.name}</h2>
             <p className="text-green-700 font-bold">GH₵ {product.price}</p>
             <p className="text-sm text-gray-500">{product.location}</p>
             <p className="text-sm text-gray-500">Delivery: {product.delivery === 0 ? "Free" : "GH₵ " + product.delivery}</p>
-            <a href={whatsappLink(product)} target="_blank" className="mt-3 block text-center w-full bg-green-700 text-white py-2 rounded">Chat Seller</a>
+            <button onClick={() => setSelected(product)} className="mt-3 w-full bg-yellow-400 text-black font-bold py-2 rounded">View Details</button>
+            <a href={whatsappLink(product)} target="_blank" className="mt-2 block text-center w-full bg-green-700 text-white py-2 rounded">Chat Seller</a>
             {myProducts.some((p) => p.id === product.id) && (
               <button onClick={() => deleteProduct(product.id)} className="mt-2 w-full bg-red-600 text-white py-2 rounded">Delete</button>
             )}
@@ -168,6 +171,31 @@ export default function Home() {
         </div>
       )}
       {filteredProducts.length === 0 && <p className="text-center text-gray-500 pb-8">No product found</p>}
+
+      {selected && (
+        <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-screen overflow-y-auto">
+            <img src={selected.image} alt={selected.name} className="w-full h-64 object-cover rounded-t-2xl" />
+            <div className="p-5">
+              <div className="flex justify-between items-start">
+                <h2 className="text-2xl font-bold">{selected.name}</h2>
+                <button onClick={() => setSelected(null)} className="bg-red-600 text-white font-bold w-9 h-9 rounded-full">X</button>
+              </div>
+              <p className="text-green-700 text-2xl font-bold mt-2">GH₵ {selected.price}</p>
+              <p className="mt-3"><b>Category:</b> {selected.category}</p>
+              <p><b>Location:</b> {selected.location}</p>
+              <p><b>Delivery:</b> {selected.delivery === 0 ? "Free" : "GH₵ " + selected.delivery}</p>
+              <p><b>Total with delivery:</b> GH₵ {Number(selected.price) + Number(selected.delivery || 0)}</p>
+              <p className="mt-3 text-gray-600">{selected.description || "Quality " + selected.name + " available in " + selected.location + ". Chat or call the seller to confirm availability before payment. Meet in a safe public place."}</p>
+              <div className="grid grid-cols-2 gap-3 mt-5">
+                <a href={"tel:" + (selected.phone || "0240000000")} className="text-center bg-blue-600 text-white font-bold py-3 rounded">📞 Call Seller</a>
+                <a href={whatsappLink(selected)} target="_blank" className="text-center bg-green-700 text-white font-bold py-3 rounded">WhatsApp</a>
+              </div>
+              <button onClick={() => setSelected(null)} className="mt-3 w-full bg-gray-200 font-bold py-3 rounded">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
