@@ -8,6 +8,7 @@ const img = (id) => "https://images.unsplash.com/photo-" + id + "?w=300&q=60&aut
 export default function Home() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [subcategory, setSubcategory] = useState("All");
   const [myProducts, setMyProducts] = useState([]);
   const [loggedIn, setLoggedIn] = useState(false);
   const [visible, setVisible] = useState(8);
@@ -16,7 +17,7 @@ export default function Home() {
   const [showFavorites, setShowFavorites] = useState(false);
   const [showShop, setShowShop] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [editForm, setEditForm] = useState({ name: "", price: "", location: "", delivery: "", phone: "", category: "Phones", description: "" });
+  const [editForm, setEditForm] = useState({ name: "", price: "", location: "", delivery: "", phone: "", category: "Phones", subcategory: "iPhone", description: "" });
   const [sort, setSort] = useState("default");
   const [locationFilter, setLocationFilter] = useState("All Locations");
   const [maxPrice, setMaxPrice] = useState("");
@@ -52,13 +53,13 @@ export default function Home() {
 
   function startEdit(product) {
     setEditing(product);
-    setEditForm({ name: product.name || "", price: product.price || "", location: product.location || "", delivery: product.delivery || 0, phone: product.phone || "", category: product.category || "Phones", description: product.description || "" });
+    setEditForm({ name: product.name || "", price: product.price || "", location: product.location || "", delivery: product.delivery || 0, phone: product.phone || "", category: product.category || "Phones", subcategory: product.subcategory || "Other", description: product.description || "" });
     setSelected(null);
   }
 
   function saveEdit() {
     if (!editForm.name || !editForm.price) { alert("Name and price are required"); return; }
-    const updated = myProducts.map((p) => p.id === editing.id ? { ...p, name: editForm.name, price: Number(editForm.price), location: editForm.location, delivery: Number(editForm.delivery || 0), phone: editForm.phone, category: editForm.category, description: editForm.description } : p);
+    const updated = myProducts.map((p) => p.id === editing.id ? { ...p, ...editForm, price: Number(editForm.price), delivery: Number(editForm.delivery || 0) } : p);
     setMyProducts(updated);
     localStorage.setItem("myProducts", JSON.stringify(updated));
     setEditing(null);
@@ -68,72 +69,88 @@ export default function Home() {
   const categories = ["All", "Phones", "Fashion", "Electronics", "Home", "Cars", "Beauty", "Food", "Sports", "Baby & Kids", "Building", "Agriculture", "Education", "Services"];
   const locations = ["All Locations", "Accra", "Kumasi", "Tema", "Takoradi", "Tamale", "Ho", "Madina", "Spintex", "Osu", "Legon"];
 
+  const subcategories = {
+    Phones: ["iPhone", "Samsung", "Tecno", "Infinix", "Nokia", "Itel", "Xiaomi", "Other"],
+    Fashion: ["Shoes", "Bags", "Men", "Women", "Jeans", "Watches", "Other"],
+    Electronics: ["TV", "Laptop", "Audio", "Kitchen", "Fridge", "AC", "Other"],
+    Home: ["Sofa", "Beds", "Tables", "Wardrobes", "Fans", "Decor", "Other"],
+    Cars: ["Toyota", "Honda", "Hyundai", "Kia", "Nissan", "SUV", "Other"],
+    Beauty: ["Skincare", "Hair", "Perfume", "Makeup", "Men", "Other"],
+    Food: ["Rice & Grains", "Oil", "Fish & Meat", "Spices", "Honey", "Drinks", "Other"],
+    Sports: ["Football", "Gym", "Yoga", "Bicycle", "Jerseys", "Other"],
+    "Baby & Kids": ["Diapers", "Shoes", "Strollers", "Toys", "Bags", "Clothes", "Other"],
+    Building: ["Cement", "Iron Rods", "Paint", "Tiles", "Roofing", "Blocks", "Other"],
+    Agriculture: ["Fertilizer", "Seeds", "Poultry", "Tools", "Seedlings", "Livestock", "Other"],
+    Education: ["Books", "Pens", "Pencils", "Calculator", "Bags", "Other"],
+    Services: ["Plumber", "Electrician", "Cleaning", "Mechanic", "Hair", "Catering", "Other"],
+  };
+
   const sampleProducts = [
-    { id: 1, name: "iPhone 13", price: 4500, location: "Osu, Accra", delivery: 30, image: img("1592750475338-74cb14b21085"), category: "Phones", phone: "0240000000" },
-    { id: 2, name: "Samsung Galaxy A54", price: 3200, location: "Circle, Accra", delivery: 25, image: img("1610945415295-d9bbf067e59c"), category: "Phones", phone: "0240000000" },
-    { id: 3, name: "Tecno Spark 20", price: 1450, location: "Kumasi", delivery: 40, image: img("1511707171634-5f897ff02aa9"), category: "Phones", phone: "0240000000" },
-    { id: 4, name: "Infinix Hot 40", price: 1650, location: "Tema", delivery: 30, image: img("1601784551446-20c9e07cdbdb"), category: "Phones", phone: "0240000000" },
-    { id: 5, name: "iPhone 11", price: 2800, location: "Spintex, Accra", delivery: 30, image: img("1580910051074-3eb694886505"), category: "Phones", phone: "0240000000" },
-    { id: 6, name: "Nike Sneakers", price: 650, location: "Makola, Accra", delivery: 20, image: img("1542291026-7eec264c27ff"), category: "Fashion", phone: "0240000000" },
-    { id: 7, name: "Ladies Handbag", price: 280, location: "Kumasi", delivery: 45, image: img("1584917865442-de89df76afd3"), category: "Fashion", phone: "0240000000" },
-    { id: 8, name: "Men Polo Shirt", price: 150, location: "Osu, Accra", delivery: 20, image: img("1521572163474-6864f9cf17ab"), category: "Fashion", phone: "0240000000" },
-    { id: 9, name: "Ankara Dress", price: 350, location: "Takoradi", delivery: 50, image: img("1595777457583-95e059d581b8"), category: "Fashion", phone: "0240000000" },
-    { id: 10, name: "Jeans Trousers", price: 220, location: "Madina, Accra", delivery: 25, image: img("1542272604-787c3835535d"), category: "Fashion", phone: "0240000000" },
-    { id: 11, name: "Samsung TV 43 inch", price: 3200, location: "Spintex, Accra", delivery: 80, image: img("1593359677879-a4bb92f829d1"), category: "Electronics", phone: "0240000000" },
-    { id: 12, name: "HP Laptop", price: 5200, location: "Legon, Accra", delivery: 0, image: img("1496181133206-80ce9b88a853"), category: "Electronics", phone: "0240000000" },
-    { id: 13, name: "Bluetooth Speaker", price: 450, location: "Circle, Accra", delivery: 20, image: img("1608043152269-423dbba4e7e1"), category: "Electronics", phone: "0240000000" },
-    { id: 14, name: "AirPods Pro", price: 850, location: "Osu, Accra", delivery: 20, image: img("1590658268037-6bf12165a8df"), category: "Electronics", phone: "0240000000" },
-    { id: 15, name: "Microwave Oven", price: 1400, location: "Tema", delivery: 60, image: img("1574269909862-7e1d70bb8078"), category: "Electronics", phone: "0240000000" },
-    { id: 16, name: "Sofa Set", price: 7800, location: "Tema", delivery: 200, image: img("1555041469-a586c61ea9bc"), category: "Home", phone: "0240000000" },
-    { id: 17, name: "Double Bed Frame", price: 3500, location: "Kumasi", delivery: 150, image: img("1505693416388-ac5ce068fe85"), category: "Home", phone: "0240000000" },
-    { id: 18, name: "Dining Table Set", price: 4200, location: "East Legon, Accra", delivery: 180, image: img("1617806118233-18e1de247200"), category: "Home", phone: "0240000000" },
-    { id: 19, name: "Wardrobe 3 Door", price: 4800, location: "Spintex, Accra", delivery: 200, image: img("1595428774223-ef52624120d2"), category: "Home", phone: "0240000000" },
-    { id: 20, name: "Ceiling Fan", price: 650, location: "Madina, Accra", delivery: 40, image: img("1565151443833-29bf2ba5dd8d"), category: "Home", phone: "0240000000" },
-    { id: 21, name: "Toyota Corolla 2018", price: 185000, location: "Accra", delivery: 0, image: img("1621007947382-bb3c3994e3fb"), category: "Cars", phone: "0240000000" },
-    { id: 22, name: "Honda Civic 2017", price: 165000, location: "Kumasi", delivery: 0, image: img("1606664515524-ed2f786a0bd6"), category: "Cars", phone: "0240000000" },
-    { id: 23, name: "Hyundai Elantra 2019", price: 195000, location: "Tema", delivery: 0, image: img("1552519507-da3b142c6e3d"), category: "Cars", phone: "0240000000" },
-    { id: 24, name: "Kia Rio 2016", price: 120000, location: "Takoradi", delivery: 0, image: img("1549317661-bd32c8ce0db2"), category: "Cars", phone: "0240000000" },
-    { id: 25, name: "Toyota RAV4 2020", price: 380000, location: "East Legon, Accra", delivery: 0, image: img("1568605117036-5fe5e7bab0b7"), category: "Cars", phone: "0240000000" },
-    { id: 26, name: "Shea Butter Cream", price: 80, location: "Tamale", delivery: 35, image: img("1620916566398-39f1143ab7be"), category: "Beauty", phone: "0240000000" },
-    { id: 27, name: "Hair Wig 20 inch", price: 950, location: "Makola, Accra", delivery: 25, image: img("1522337660859-02fbefca4702"), category: "Beauty", phone: "0240000000" },
-    { id: 28, name: "Perfume 100ml", price: 320, location: "Osu, Accra", delivery: 20, image: img("1541643600914-78b084683601"), category: "Beauty", phone: "0240000000" },
-    { id: 29, name: "Makeup Kit", price: 280, location: "Kumasi", delivery: 40, image: img("1596462502278-27bfdc403348"), category: "Beauty", phone: "0240000000" },
-    { id: 30, name: "Beard Oil", price: 95, location: "Circle, Accra", delivery: 20, image: img("1621607512214-68297480165e"), category: "Beauty", phone: "0240000000" },
-    { id: 31, name: "Bag of Rice 25kg", price: 720, location: "Makola, Accra", delivery: 50, image: img("1586201375761-83865001e31c"), category: "Food", phone: "0240000000" },
-    { id: 32, name: "Palm Oil 5 Litres", price: 260, location: "Kumasi", delivery: 45, image: img("1474979266404-7eaacbcd87c5"), category: "Food", phone: "0240000000" },
-    { id: 33, name: "Fresh Tilapia (5 pcs)", price: 180, location: "Tema", delivery: 30, image: img("1535399831218-d5bd36d1a6b3"), category: "Food", phone: "0240000000" },
-    { id: 34, name: "Shito Jar Large", price: 75, location: "Osu, Accra", delivery: 20, image: img("1583119912267-cc97c911e416"), category: "Food", phone: "0240000000" },
-    { id: 35, name: "Honey 1 Litre", price: 140, location: "Ho", delivery: 40, image: img("1587049352846-4a222e784d38"), category: "Food", phone: "0240000000" },
-    { id: 36, name: "Football Boots", price: 420, location: "Kumasi", delivery: 40, image: img("1511886929837-354d827aae26"), category: "Sports", phone: "0240000000" },
-    { id: 37, name: "Dumbbells 10kg Pair", price: 550, location: "Accra", delivery: 50, image: img("1571019613454-1cb2f99b2d8b"), category: "Sports", phone: "0240000000" },
-    { id: 38, name: "Yoga Mat", price: 160, location: "Legon, Accra", delivery: 25, image: img("1601925260368-ae2f83cf8b7f"), category: "Sports", phone: "0240000000" },
-    { id: 39, name: "Bicycle Mountain", price: 2400, location: "Tema", delivery: 100, image: img("1485965120184-e220f721d03e"), category: "Sports", phone: "0240000000" },
-    { id: 40, name: "Ghana Jersey", price: 250, location: "Makola, Accra", delivery: 20, image: img("1522778119026-d647f0596c20"), category: "Sports", phone: "0240000000" },
-    { id: 41, name: "Baby Diapers Pack", price: 185, location: "Madina, Accra", delivery: 25, image: img("1519689680058-324335c77eba"), category: "Baby & Kids", phone: "0240000000" },
-    { id: 42, name: "Kids Shoes", price: 180, location: "Kumasi", delivery: 35, image: img("1514989940723-e8e51635b782"), category: "Baby & Kids", phone: "0240000000" },
-    { id: 43, name: "Baby Stroller", price: 1250, location: "Spintex, Accra", delivery: 70, image: img("1591088398332-8a7791972843"), category: "Baby & Kids", phone: "0240000000" },
-    { id: 44, name: "Children Toy Car", price: 220, location: "Tema", delivery: 30, image: img("1558060370-d644479cb6f7"), category: "Baby & Kids", phone: "0240000000" },
-    { id: 45, name: "Kids School Bag", price: 190, location: "Accra", delivery: 25, image: img("1553062407-98eeb64c6a62"), category: "Baby & Kids", phone: "0240000000" },
-    { id: 46, name: "Cement Bag 50kg", price: 115, location: "Tema", delivery: 30, image: img("1541888946425-d81bb19240f5"), category: "Building", phone: "0240000000" },
-    { id: 47, name: "Iron Rods Bundle", price: 1850, location: "Kumasi", delivery: 150, image: img("1565008447742-97f6f38c985c"), category: "Building", phone: "0240000000" },
-    { id: 48, name: "Wall Paint 20 Litres", price: 680, location: "Spintex, Accra", delivery: 60, image: img("1562259949-e8e7689d7828"), category: "Building", phone: "0240000000" },
-    { id: 49, name: "Floor Tiles Box", price: 320, location: "Accra", delivery: 70, image: img("1615971677499-5467cbab01c0"), category: "Building", phone: "0240000000" },
-    { id: 50, name: "Roofing Sheets Pack", price: 2400, location: "Takoradi", delivery: 180, image: img("1632759145351-1d592919f522"), category: "Building", phone: "0240000000" },
-    { id: 51, name: "Fertilizer Bag 50kg", price: 520, location: "Kumasi", delivery: 80, image: img("1625246333195-78d9c38ad449"), category: "Agriculture", phone: "0240000000" },
-    { id: 52, name: "Maize Seeds 10kg", price: 340, location: "Tamale", delivery: 70, image: img("1551754655-cd27e38d2076"), category: "Agriculture", phone: "0240000000" },
-    { id: 53, name: "Day Old Chicks (50)", price: 750, location: "Sunyani", delivery: 90, image: img("1548550023-2bdb3c5beed7"), category: "Agriculture", phone: "0240000000" },
-    { id: 54, name: "Knapsack Sprayer", price: 420, location: "Ho", delivery: 55, image: img("1416879595882-3373a0480b5b"), category: "Agriculture", phone: "0240000000" },
-    { id: 55, name: "Cocoa Seedlings (20)", price: 300, location: "Koforidua", delivery: 60, image: img("1549007994-cb92caebd54b"), category: "Agriculture", phone: "0240000000" },
-    { id: 56, name: "A4 Exercise Books (12 pack)", price: 85, location: "Legon, Accra", delivery: 15, image: img("1531346878377-a5be20888e57"), category: "Education", phone: "0240000000" },
-    { id: 57, name: "Blue Pens (50 pack)", price: 60, location: "Makola, Accra", delivery: 15, image: img("1586075010923-2dd4570fb338"), category: "Education", phone: "0240000000" },
-    { id: 58, name: "HB Pencils (24 pack)", price: 35, location: "Kumasi", delivery: 20, image: img("1452860606245-08befc0ff44b"), category: "Education", phone: "0240000000" },
-    { id: 59, name: "Scientific Calculator", price: 180, location: "KNUST, Kumasi", delivery: 25, image: img("1564473185935-58113cba454a"), category: "Education", phone: "0240000000" },
-    { id: 60, name: "School Backpack", price: 220, location: "Tema", delivery: 30, image: img("1622560480605-d83c853bc5c3"), category: "Education", phone: "0240000000" },
-    { id: 61, name: "Plumber Service", price: 200, location: "Accra", delivery: 0, image: img("1585704032915-c3400ca199e7"), category: "Services", phone: "0240000000" },
-    { id: 62, name: "Electrician Service", price: 250, location: "Kumasi", delivery: 0, image: img("1621905251189-08b45d6a269e"), category: "Services", phone: "0240000000" },
-    { id: 63, name: "House Cleaning", price: 350, location: "East Legon, Accra", delivery: 0, image: img("1581578731548-c64695cc6952"), category: "Services", phone: "0240000000" },
-    { id: 64, name: "Car Mechanic", price: 300, location: "Tema", delivery: 0, image: img("1486262715619-67b85e0b08d3"), category: "Services", phone: "0240000000" },
-    { id: 65, name: "Hair Braiding", price: 180, location: "Madina, Accra", delivery: 0, image: img("1560066984-138dadb4c035"), category: "Services", phone: "0240000000" },
+    { id: 1, name: "iPhone 13", price: 4500, location: "Osu, Accra", delivery: 30, image: img("1592750475338-74cb14b21085"), category: "Phones", subcategory: "iPhone", phone: "0240000000" },
+    { id: 2, name: "Samsung Galaxy A54", price: 3200, location: "Circle, Accra", delivery: 25, image: img("1610945415295-d9bbf067e59c"), category: "Phones", subcategory: "Samsung", phone: "0240000000" },
+    { id: 3, name: "Tecno Spark 20", price: 1450, location: "Kumasi", delivery: 40, image: img("1511707171634-5f897ff02aa9"), category: "Phones", subcategory: "Tecno", phone: "0240000000" },
+    { id: 4, name: "Infinix Hot 40", price: 1650, location: "Tema", delivery: 30, image: img("1601784551446-20c9e07cdbdb"), category: "Phones", subcategory: "Infinix", phone: "0240000000" },
+    { id: 5, name: "iPhone 11", price: 2800, location: "Spintex, Accra", delivery: 30, image: img("1580910051074-3eb694886505"), category: "Phones", subcategory: "iPhone", phone: "0240000000" },
+    { id: 6, name: "Nike Sneakers", price: 650, location: "Makola, Accra", delivery: 20, image: img("1542291026-7eec264c27ff"), category: "Fashion", subcategory: "Shoes", phone: "0240000000" },
+    { id: 7, name: "Ladies Handbag", price: 280, location: "Kumasi", delivery: 45, image: img("1584917865442-de89df76afd3"), category: "Fashion", subcategory: "Bags", phone: "0240000000" },
+    { id: 8, name: "Men Polo Shirt", price: 150, location: "Osu, Accra", delivery: 20, image: img("1521572163474-6864f9cf17ab"), category: "Fashion", subcategory: "Men", phone: "0240000000" },
+    { id: 9, name: "Ankara Dress", price: 350, location: "Takoradi", delivery: 50, image: img("1595777457583-95e059d581b8"), category: "Fashion", subcategory: "Women", phone: "0240000000" },
+    { id: 10, name: "Jeans Trousers", price: 220, location: "Madina, Accra", delivery: 25, image: img("1542272604-787c3835535d"), category: "Fashion", subcategory: "Jeans", phone: "0240000000" },
+    { id: 11, name: "Samsung TV 43 inch", price: 3200, location: "Spintex, Accra", delivery: 80, image: img("1593359677879-a4bb92f829d1"), category: "Electronics", subcategory: "TV", phone: "0240000000" },
+    { id: 12, name: "HP Laptop", price: 5200, location: "Legon, Accra", delivery: 0, image: img("1496181133206-80ce9b88a853"), category: "Electronics", subcategory: "Laptop", phone: "0240000000" },
+    { id: 13, name: "Bluetooth Speaker", price: 450, location: "Circle, Accra", delivery: 20, image: img("1608043152269-423dbba4e7e1"), category: "Electronics", subcategory: "Audio", phone: "0240000000" },
+    { id: 14, name: "AirPods Pro", price: 850, location: "Osu, Accra", delivery: 20, image: img("1590658268037-6bf12165a8df"), category: "Electronics", subcategory: "Audio", phone: "0240000000" },
+    { id: 15, name: "Microwave Oven", price: 1400, location: "Tema", delivery: 60, image: img("1574269909862-7e1d70bb8078"), category: "Electronics", subcategory: "Kitchen", phone: "0240000000" },
+    { id: 16, name: "Sofa Set", price: 7800, location: "Tema", delivery: 200, image: img("1555041469-a586c61ea9bc"), category: "Home", subcategory: "Sofa", phone: "0240000000" },
+    { id: 17, name: "Double Bed Frame", price: 3500, location: "Kumasi", delivery: 150, image: img("1505693416388-ac5ce068fe85"), category: "Home", subcategory: "Beds", phone: "0240000000" },
+    { id: 18, name: "Dining Table Set", price: 4200, location: "East Legon, Accra", delivery: 180, image: img("1617806118233-18e1de247200"), category: "Home", subcategory: "Tables", phone: "0240000000" },
+    { id: 19, name: "Wardrobe 3 Door", price: 4800, location: "Spintex, Accra", delivery: 200, image: img("1595428774223-ef52624120d2"), category: "Home", subcategory: "Wardrobes", phone: "0240000000" },
+    { id: 20, name: "Ceiling Fan", price: 650, location: "Madina, Accra", delivery: 40, image: img("1565151443833-29bf2ba5dd8d"), category: "Home", subcategory: "Fans", phone: "0240000000" },
+    { id: 21, name: "Toyota Corolla 2018", price: 185000, location: "Accra", delivery: 0, image: img("1621007947382-bb3c3994e3fb"), category: "Cars", subcategory: "Toyota", phone: "0240000000" },
+    { id: 22, name: "Honda Civic 2017", price: 165000, location: "Kumasi", delivery: 0, image: img("1606664515524-ed2f786a0bd6"), category: "Cars", subcategory: "Honda", phone: "0240000000" },
+    { id: 23, name: "Hyundai Elantra 2019", price: 195000, location: "Tema", delivery: 0, image: img("1552519507-da3b142c6e3d"), category: "Cars", subcategory: "Hyundai", phone: "0240000000" },
+    { id: 24, name: "Kia Rio 2016", price: 120000, location: "Takoradi", delivery: 0, image: img("1549317661-bd32c8ce0db2"), category: "Cars", subcategory: "Kia", phone: "0240000000" },
+    { id: 25, name: "Toyota RAV4 2020", price: 380000, location: "East Legon, Accra", delivery: 0, image: img("1568605117036-5fe5e7bab0b7"), category: "Cars", subcategory: "SUV", phone: "0240000000" },
+    { id: 26, name: "Shea Butter Cream", price: 80, location: "Tamale", delivery: 35, image: img("1620916566398-39f1143ab7be"), category: "Beauty", subcategory: "Skincare", phone: "0240000000" },
+    { id: 27, name: "Hair Wig 20 inch", price: 950, location: "Makola, Accra", delivery: 25, image: img("1522337660859-02fbefca4702"), category: "Beauty", subcategory: "Hair", phone: "0240000000" },
+    { id: 28, name: "Perfume 100ml", price: 320, location: "Osu, Accra", delivery: 20, image: img("1541643600914-78b084683601"), category: "Beauty", subcategory: "Perfume", phone: "0240000000" },
+    { id: 29, name: "Makeup Kit", price: 280, location: "Kumasi", delivery: 40, image: img("1596462502278-27bfdc403348"), category: "Beauty", subcategory: "Makeup", phone: "0240000000" },
+    { id: 30, name: "Beard Oil", price: 95, location: "Circle, Accra", delivery: 20, image: img("1621607512214-68297480165e"), category: "Beauty", subcategory: "Men", phone: "0240000000" },
+    { id: 31, name: "Bag of Rice 25kg", price: 720, location: "Makola, Accra", delivery: 50, image: img("1586201375761-83865001e31c"), category: "Food", subcategory: "Rice & Grains", phone: "0240000000" },
+    { id: 32, name: "Palm Oil 5 Litres", price: 260, location: "Kumasi", delivery: 45, image: img("1474979266404-7eaacbcd87c5"), category: "Food", subcategory: "Oil", phone: "0240000000" },
+    { id: 33, name: "Fresh Tilapia (5 pcs)", price: 180, location: "Tema", delivery: 30, image: img("1535399831218-d5bd36d1a6b3"), category: "Food", subcategory: "Fish & Meat", phone: "0240000000" },
+    { id: 34, name: "Shito Jar Large", price: 75, location: "Osu, Accra", delivery: 20, image: img("1583119912267-cc97c911e416"), category: "Food", subcategory: "Spices", phone: "0240000000" },
+    { id: 35, name: "Honey 1 Litre", price: 140, location: "Ho", delivery: 40, image: img("1587049352846-4a222e784d38"), category: "Food", subcategory: "Honey", phone: "0240000000" },
+    { id: 36, name: "Football Boots", price: 420, location: "Kumasi", delivery: 40, image: img("1511886929837-354d827aae26"), category: "Sports", subcategory: "Football", phone: "0240000000" },
+    { id: 37, name: "Dumbbells 10kg Pair", price: 550, location: "Accra", delivery: 50, image: img("1571019613454-1cb2f99b2d8b"), category: "Sports", subcategory: "Gym", phone: "0240000000" },
+    { id: 38, name: "Yoga Mat", price: 160, location: "Legon, Accra", delivery: 25, image: img("1601925260368-ae2f83cf8b7f"), category: "Sports", subcategory: "Yoga", phone: "0240000000" },
+    { id: 39, name: "Bicycle Mountain", price: 2400, location: "Tema", delivery: 100, image: img("1485965120184-e220f721d03e"), category: "Sports", subcategory: "Bicycle", phone: "0240000000" },
+    { id: 40, name: "Ghana Jersey", price: 250, location: "Makola, Accra", delivery: 20, image: img("1522778119026-d647f0596c20"), category: "Sports", subcategory: "Jerseys", phone: "0240000000" },
+    { id: 41, name: "Baby Diapers Pack", price: 185, location: "Madina, Accra", delivery: 25, image: img("1519689680058-324335c77eba"), category: "Baby & Kids", subcategory: "Diapers", phone: "0240000000" },
+    { id: 42, name: "Kids Shoes", price: 180, location: "Kumasi", delivery: 35, image: img("1514989940723-e8e51635b782"), category: "Baby & Kids", subcategory: "Shoes", phone: "0240000000" },
+    { id: 43, name: "Baby Stroller", price: 1250, location: "Spintex, Accra", delivery: 70, image: img("1591088398332-8a7791972843"), category: "Baby & Kids", subcategory: "Strollers", phone: "0240000000" },
+    { id: 44, name: "Children Toy Car", price: 220, location: "Tema", delivery: 30, image: img("1558060370-d644479cb6f7"), category: "Baby & Kids", subcategory: "Toys", phone: "0240000000" },
+    { id: 45, name: "Kids School Bag", price: 190, location: "Accra", delivery: 25, image: img("1553062407-98eeb64c6a62"), category: "Baby & Kids", subcategory: "Bags", phone: "0240000000" },
+    { id: 46, name: "Cement Bag 50kg", price: 115, location: "Tema", delivery: 30, image: img("1541888946425-d81bb19240f5"), category: "Building", subcategory: "Cement", phone: "0240000000" },
+    { id: 47, name: "Iron Rods Bundle", price: 1850, location: "Kumasi", delivery: 150, image: img("1565008447742-97f6f38c985c"), category: "Building", subcategory: "Iron Rods", phone: "0240000000" },
+    { id: 48, name: "Wall Paint 20 Litres", price: 680, location: "Spintex, Accra", delivery: 60, image: img("1562259949-e8e7689d7828"), category: "Building", subcategory: "Paint", phone: "0240000000" },
+    { id: 49, name: "Floor Tiles Box", price: 320, location: "Accra", delivery: 70, image: img("1615971677499-5467cbab01c0"), category: "Building", subcategory: "Tiles", phone: "0240000000" },
+    { id: 50, name: "Roofing Sheets Pack", price: 2400, location: "Takoradi", delivery: 180, image: img("1632759145351-1d592919f522"), category: "Building", subcategory: "Roofing", phone: "0240000000" },
+    { id: 51, name: "Fertilizer Bag 50kg", price: 520, location: "Kumasi", delivery: 80, image: img("1625246333195-78d9c38ad449"), category: "Agriculture", subcategory: "Fertilizer", phone: "0240000000" },
+    { id: 52, name: "Maize Seeds 10kg", price: 340, location: "Tamale", delivery: 70, image: img("1551754655-cd27e38d2076"), category: "Agriculture", subcategory: "Seeds", phone: "0240000000" },
+    { id: 53, name: "Day Old Chicks (50)", price: 750, location: "Sunyani", delivery: 90, image: img("1548550023-2bdb3c5beed7"), category: "Agriculture", subcategory: "Poultry", phone: "0240000000" },
+    { id: 54, name: "Knapsack Sprayer", price: 420, location: "Ho", delivery: 55, image: img("1416879595882-3373a0480b5b"), category: "Agriculture", subcategory: "Tools", phone: "0240000000" },
+    { id: 55, name: "Cocoa Seedlings (20)", price: 300, location: "Koforidua", delivery: 60, image: img("1549007994-cb92caebd54b"), category: "Agriculture", subcategory: "Seedlings", phone: "0240000000" },
+    { id: 56, name: "A4 Exercise Books (12 pack)", price: 85, location: "Legon, Accra", delivery: 15, image: img("1531346878377-a5be20888e57"), category: "Education", subcategory: "Books", phone: "0240000000" },
+    { id: 57, name: "Blue Pens (50 pack)", price: 60, location: "Makola, Accra", delivery: 15, image: img("1586075010923-2dd4570fb338"), category: "Education", subcategory: "Pens", phone: "0240000000" },
+    { id: 58, name: "HB Pencils (24 pack)", price: 35, location: "Kumasi", delivery: 20, image: img("1452860606245-08befc0ff44b"), category: "Education", subcategory: "Pencils", phone: "0240000000" },
+    { id: 59, name: "Scientific Calculator", price: 180, location: "KNUST, Kumasi", delivery: 25, image: img("1564473185935-58113cba454a"), category: "Education", subcategory: "Calculator", phone: "0240000000" },
+    { id: 60, name: "School Backpack", price: 220, location: "Tema", delivery: 30, image: img("1622560480605-d83c853bc5c3"), category: "Education", subcategory: "Bags", phone: "0240000000" },
+    { id: 61, name: "Plumber Service", price: 200, location: "Accra", delivery: 0, image: img("1585704032915-c3400ca199e7"), category: "Services", subcategory: "Plumber", phone: "0240000000" },
+    { id: 62, name: "Electrician Service", price: 250, location: "Kumasi", delivery: 0, image: img("1621905251189-08b45d6a269e"), category: "Services", subcategory: "Electrician", phone: "0240000000" },
+    { id: 63, name: "House Cleaning", price: 350, location: "East Legon, Accra", delivery: 0, image: img("1581578731548-c64695cc6952"), category: "Services", subcategory: "Cleaning", phone: "0240000000" },
+    { id: 64, name: "Car Mechanic", price: 300, location: "Tema", delivery: 0, image: img("1486262715619-67b85e0b08d3"), category: "Services", subcategory: "Mechanic", phone: "0240000000" },
+    { id: 65, name: "Hair Braiding", price: 180, location: "Madina, Accra", delivery: 0, image: img("1560066984-138dadb4c035"), category: "Services", subcategory: "Hair", phone: "0240000000" },
   ];
 
   const products = [...myProducts, ...sampleProducts];
@@ -142,11 +159,12 @@ export default function Home() {
   let filteredProducts = products.filter((product) => {
     const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "All" || product.category === category;
+    const matchesSub = subcategory === "All" || product.subcategory === subcategory;
     const matchesFavorite = !showFavorites || favorites.includes(product.id);
     const matchesShop = !showShop || myProducts.some((p) => p.id === product.id);
     const matchesLocation = locationFilter === "All Locations" || (product.location || "").toLowerCase().includes(locationFilter.toLowerCase());
     const matchesPrice = !maxPrice || Number(product.price) <= Number(maxPrice);
-    return matchesSearch && matchesCategory && matchesFavorite && matchesShop && matchesLocation && matchesPrice;
+    return matchesSearch && matchesCategory && matchesSub && matchesFavorite && matchesShop && matchesLocation && matchesPrice;
   });
 
   if (sort === "low") filteredProducts = [...filteredProducts].sort((a, b) => Number(a.price) - Number(b.price));
@@ -173,28 +191,18 @@ export default function Home() {
         </div>
         <p className="text-sm mt-1">Buy and sell anything in Ghana</p>
         <nav className="flex gap-2 mt-3 font-bold text-sm flex-wrap">
-          <button onClick={() => { setShowFavorites(false); setShowShop(false); setCategory("All"); }} className="bg-white text-green-700 px-4 py-2 rounded-full">Home</button>
+          <button onClick={() => { setShowFavorites(false); setShowShop(false); setCategory("All"); setSubcategory("All"); }} className="bg-white text-green-700 px-4 py-2 rounded-full">Home</button>
           <Link href="/sell" className="bg-yellow-400 text-black px-4 py-2 rounded-full">Sell</Link>
           <button onClick={() => { setShowShop(!showShop); setShowFavorites(false); setVisible(8); }} className="bg-orange-500 text-white px-4 py-2 rounded-full">🏪 My Shop ({myProducts.length})</button>
           <button onClick={() => { setShowFavorites(!showFavorites); setShowShop(false); setVisible(8); }} className="bg-pink-500 text-white px-4 py-2 rounded-full">❤️ Favorites ({favorites.length})</button>
-          {loggedIn ? (
-            <button onClick={signOut} className="bg-red-600 text-white px-4 py-2 rounded-full">Sign Out</button>
-          ) : (
-            <>
-              <Link href="/login" className="bg-blue-600 text-white px-4 py-2 rounded-full">Login</Link>
-              <Link href="/register" className="bg-purple-600 text-white px-4 py-2 rounded-full">Register</Link>
-            </>
-          )}
+          {loggedIn ? <button onClick={signOut} className="bg-red-600 text-white px-4 py-2 rounded-full">Sign Out</button> : (<><Link href="/login" className="bg-blue-600 text-white px-4 py-2 rounded-full">Login</Link><Link href="/register" className="bg-purple-600 text-white px-4 py-2 rounded-full">Register</Link></>)}
         </nav>
         <input value={search} onChange={(e) => { setSearch(e.target.value); setVisible(8); }} placeholder="Search products..." className="mt-3 w-full p-3 rounded text-black bg-white" />
       </header>
 
       {showShop && (
         <section className="m-4 bg-orange-500 text-white rounded-2xl p-5 shadow">
-          <div className="flex items-center gap-3">
-            <div className="bg-white text-orange-600 font-bold text-3xl w-14 h-14 rounded-full flex items-center justify-center">K</div>
-            <div><h2 className="text-2xl font-bold">🏪 My Shop</h2><p className="text-sm">KINSKID'S Market Seller</p></div>
-          </div>
+          <div className="flex items-center gap-3"><div className="bg-white text-orange-600 font-bold text-3xl w-14 h-14 rounded-full flex items-center justify-center">K</div><div><h2 className="text-2xl font-bold">🏪 My Shop</h2><p className="text-sm">KINSKID'S Market Seller</p></div></div>
           <div className="grid grid-cols-2 gap-3 mt-4 text-center">
             <div className="bg-white text-black rounded-xl p-3"><p className="text-2xl font-bold">{myProducts.length}</p><p className="text-sm text-gray-500">Products</p></div>
             <div className="bg-white text-black rounded-xl p-3"><p className="text-2xl font-bold">GH₵ {shopTotal}</p><p className="text-sm text-gray-500">Total Value</p></div>
@@ -203,21 +211,29 @@ export default function Home() {
         </section>
       )}
 
-      <div className="p-4 flex gap-2 flex-wrap">
+      <div className="p-4 pb-2 flex gap-2 flex-wrap">
         {categories.map((cat) => (
-          <button key={cat} onClick={() => { setCategory(cat); setVisible(8); }} className={category === cat ? "bg-green-700 text-white px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow"}>{cat}</button>
+          <button key={cat} onClick={() => { setCategory(cat); setSubcategory("All"); setVisible(8); }} className={category === cat ? "bg-green-700 text-white px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow"}>{cat}</button>
         ))}
       </div>
+
+      {category !== "All" && subcategories[category] && (
+        <div className="px-4 pb-4">
+          <p className="text-sm font-bold text-gray-600 mb-2">{category} → choose type:</p>
+          <div className="flex gap-2 flex-wrap">
+            <button onClick={() => { setSubcategory("All"); setVisible(8); }} className={subcategory === "All" ? "bg-yellow-400 text-black font-bold px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow border border-yellow-400"}>All {category}</button>
+            {subcategories[category].map((sub) => (
+              <button key={sub} onClick={() => { setSubcategory(sub); setVisible(8); }} className={subcategory === sub ? "bg-yellow-400 text-black font-bold px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow border border-yellow-400"}>{sub}</button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <section className="mx-4 mb-4 bg-white rounded-xl p-4 shadow">
         <h2 className="font-bold mb-3">🔍 Sort & Filter</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <select value={sort} onChange={(e) => { setSort(e.target.value); setVisible(8); }} className="border p-3 rounded bg-white w-full">
-            <option value="default">Sort: Default</option>
-            <option value="low">Price: Cheapest First</option>
-            <option value="high">Price: Expensive First</option>
-            <option value="name">Name: A to Z</option>
-            <option value="free">Delivery: Free First</option>
+            <option value="default">Sort: Default</option><option value="low">Price: Cheapest First</option><option value="high">Price: Expensive First</option><option value="name">Name: A to Z</option><option value="free">Delivery: Free First</option>
           </select>
           <select value={locationFilter} onChange={(e) => { setLocationFilter(e.target.value); setVisible(8); }} className="border p-3 rounded bg-white w-full">
             {locations.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
@@ -225,8 +241,8 @@ export default function Home() {
           <input type="number" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setVisible(8); }} placeholder="Max price GH₵ e.g. 500" className="border p-3 rounded w-full" />
         </div>
         <div className="flex justify-between items-center mt-3">
-          <p className="text-sm text-gray-500">{filteredProducts.length} product(s) found</p>
-          <button onClick={() => { setSort("default"); setLocationFilter("All Locations"); setMaxPrice(""); setSearch(""); setCategory("All"); }} className="bg-red-600 text-white font-bold px-4 py-2 rounded-full text-sm">Clear Filters</button>
+          <p className="text-sm text-gray-500">{filteredProducts.length} product(s) found{subcategory !== "All" ? " in " + subcategory : ""}</p>
+          <button onClick={() => { setSort("default"); setLocationFilter("All Locations"); setMaxPrice(""); setSearch(""); setCategory("All"); setSubcategory("All"); }} className="bg-red-600 text-white font-bold px-4 py-2 rounded-full text-sm">Clear Filters</button>
         </div>
       </section>
 
@@ -240,7 +256,8 @@ export default function Home() {
             <img onClick={() => setSelected(product)} src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-full h-32 object-cover rounded bg-gray-200 cursor-pointer" />
             <h2 onClick={() => setSelected(product)} className="font-bold mt-2 cursor-pointer">{product.name}</h2>
             <p className="text-green-700 font-bold">GH₵ {product.price}</p>
-            <p className="text-sm text-gray-500">{product.location}</p>
+            <p className="text-xs bg-yellow-100 inline-block px-2 py-1 rounded-full mt-1">{product.category}{product.subcategory ? " • " + product.subcategory : ""}</p>
+            <p className="text-sm text-gray-500 mt-1">{product.location}</p>
             <p className="text-sm text-gray-500">Delivery: {product.delivery === 0 ? "Free" : "GH₵ " + product.delivery}</p>
             <button onClick={() => setSelected(product)} className="mt-3 w-full bg-yellow-400 text-black font-bold py-2 rounded">View Details</button>
             <a href={whatsappLink(product)} target="_blank" className="mt-2 block text-center w-full bg-green-700 text-white py-2 rounded">Chat Seller</a>
@@ -254,14 +271,12 @@ export default function Home() {
         ))}
       </section>
 
-      {visible < filteredProducts.length && (
-        <div className="text-center pb-8"><button onClick={() => setVisible(visible + 8)} className="bg-green-700 text-white font-bold px-6 py-3 rounded-full">Show More Products</button></div>
-      )}
+      {visible < filteredProducts.length && <div className="text-center pb-8"><button onClick={() => setVisible(visible + 8)} className="bg-green-700 text-white font-bold px-6 py-3 rounded-full">Show More Products</button></div>}
 
       {filteredProducts.length === 0 && (
         <div className="text-center pb-8 px-4">
-          <p className="text-gray-500">{showShop ? "Your shop is empty. Post your first product!" : showFavorites ? "No favorites yet. Tap 🤍 on a product to save it." : "No product found. Try clear filters."}</p>
-          {showShop && <Link href="/sell" className="inline-block mt-3 bg-green-700 text-white font-bold px-6 py-3 rounded-full">+ Sell First Product</Link>}
+          <p className="text-gray-500">{showShop ? "Your shop is empty. Post your first product!" : showFavorites ? "No favorites yet." : "No product here yet. Be the first to sell " + (subcategory !== "All" ? subcategory : category) + "!"}</p>
+          <Link href="/sell" className="inline-block mt-3 bg-green-700 text-white font-bold px-6 py-3 rounded-full">+ Sell Product</Link>
         </div>
       )}
 
@@ -272,7 +287,7 @@ export default function Home() {
             <div className="p-5">
               <div className="flex justify-between items-start"><h2 className="text-2xl font-bold">{selected.name}</h2><button onClick={() => setSelected(null)} className="bg-red-600 text-white font-bold w-9 h-9 rounded-full">X</button></div>
               <p className="text-green-700 text-2xl font-bold mt-2">GH₵ {selected.price}</p>
-              <p className="mt-3"><b>Category:</b> {selected.category}</p>
+              <p className="mt-3"><b>Category:</b> {selected.category}{selected.subcategory ? " → " + selected.subcategory : ""}</p>
               <p><b>Location:</b> {selected.location}</p>
               <p><b>Delivery:</b> {selected.delivery === 0 ? "Free" : "GH₵ " + selected.delivery}</p>
               <p><b>Total with delivery:</b> GH₵ {Number(selected.price) + Number(selected.delivery || 0)}</p>
@@ -298,8 +313,12 @@ export default function Home() {
             <label className="block mt-3 font-bold text-sm">Price GH₵</label>
             <input type="number" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: e.target.value })} className="w-full border p-3 rounded mt-1" />
             <label className="block mt-3 font-bold text-sm">Category</label>
-            <select value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} className="w-full border p-3 rounded mt-1 bg-white">
+            <select value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value, subcategory: subcategories[e.target.value][0] })} className="w-full border p-3 rounded mt-1 bg-white">
               {categories.filter((c) => c !== "All").map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+            </select>
+            <label className="block mt-3 font-bold text-sm">Subcategory</label>
+            <select value={editForm.subcategory} onChange={(e) => setEditForm({ ...editForm, subcategory: e.target.value })} className="w-full border p-3 rounded mt-1 bg-white">
+              {(subcategories[editForm.category] || ["Other"]).map((sub) => <option key={sub} value={sub}>{sub}</option>)}
             </select>
             <label className="block mt-3 font-bold text-sm">Location</label>
             <input value={editForm.location} onChange={(e) => setEditForm({ ...editForm, location: e.target.value })} className="w-full border p-3 rounded mt-1" />
