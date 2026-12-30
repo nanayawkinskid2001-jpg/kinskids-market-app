@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 export default function SellPage() {
-  const router = useRouter();
+   const router = useRouter();
+    useEffect(() => {
+    if (localStorage.getItem("kinskidLoggedIn") !== "yes") {
+      alert("Please login first before selling");
+      router.push("/login");
+    }
+  }, []);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [location, setLocation] = useState("");
