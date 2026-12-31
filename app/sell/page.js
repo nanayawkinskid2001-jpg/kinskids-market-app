@@ -70,6 +70,7 @@ export default function SellPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
+        alert("Button works");
     const newProduct = {
       id: Date.now(),
       name,
