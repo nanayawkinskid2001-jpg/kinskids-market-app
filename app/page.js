@@ -387,6 +387,37 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      <footer className="bg-green-900 text-white mt-8 p-6">
+        <div className="flex items-center gap-3">
+          <img src="/logo.png" alt="KINSKID logo" className="bg-white w-14 h-14 rounded-full object-contain p-1" />
+          <div><h2 className="text-xl font-bold">KINSKID'S Market</h2><p className="text-sm text-green-200">Buy and sell anything in Ghana 🇬🇭</p></div>
+        </div>
+        <div className="grid grid-cols-2 gap-4 mt-6 text-sm">
+          <div>
+            <h3 className="font-bold text-yellow-400 mb-2">Quick Links</h3>
+            <p><Link href="/">Home</Link></p>
+            <p className="mt-1"><Link href="/sell">Sell Product</Link></p>
+            <p className="mt-1"><Link href="/login">Login</Link></p>
+            <p className="mt-1"><Link href="/register">Register</Link></p>
+          </div>
+          <div>
+            <h3 className="font-bold text-yellow-400 mb-2">Categories</h3>
+            <p>Phones • Fashion</p>
+            <p className="mt-1">Electronics • Cars</p>
+            <p className="mt-1">Home • Beauty • Food</p>
+            <p className="mt-1">Building • Agriculture</p>
+          </div>
+        </div>
+        <div className="bg-green-800 rounded-xl p-4 mt-6 text-sm">
+          <h3 className="font-bold text-yellow-400">🛡️ Safety Tips</h3>
+          <p className="mt-2">• Meet seller in a safe public place</p>
+          <p>• Check product well before you pay</p>
+          <p>• Do not send money before you see product</p>
+        </div>
+        <p className="text-center text-xs text-green-200 mt-6">© 2026 KINSKID'S Market. All rights reserved.</p>
+        <p className="text-center text-xs text-green-300 mt-1">Made in Ghana 🇬🇭</p>
+      </footer>
     </main>
   );
 }
