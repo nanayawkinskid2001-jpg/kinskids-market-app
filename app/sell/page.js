@@ -2,8 +2,7 @@
 import { useState } from "react";
 
 const SUPABASE_URL = "https://mjkczgjwyreavhxzowim.supabase.co";
-const SUPABASE_KEY = "sb_publishable_7sNxsXCy_jSCP-tgtQCzQ_3EWdDLEo";
-
+const SUPABASE_KEY = "sb_publishable_7sNxsxXCy_j5CP-tgtQCzQ_3EWdDLEo";
 const categories = ["Electronics", "Fashion", "Home & Living", "Vehicles", "Phones & Tablets", "Beauty", "Sports", "Agriculture", "Services", "Other"];
 
 const subcategories = {
