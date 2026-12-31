@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+const SUPABASE_URL = "https://mjkczgjwyreavhxzowim.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7sNxsxXCy_j5CP-tgtQCzQ_3EWdDLEo";
 
 const img = (id) => "https://images.unsplash.com/photo-" + id + "?w=300&q=60&auto=format&fit=crop";
 
@@ -72,8 +74,7 @@ export default function Home() {
   const [maxPrice, setMaxPrice] = useState("");
 
   useEffect(() => {
-    setMyProducts(JSON.parse(localStorage.getItem("myProducts") || "[]"));
-    setLoggedIn(localStorage.getItem("kinskidLoggedIn") === "yes");
+    fetch(`${SUPABASE_URL}/rest/v1/products?select=*&order=created_at.desc`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }).then(r => r.json()).then(data => { if (Array.isArray(data)) setMyProducts(data.map(p => ({ ...p, price: Number(p.price), delivery: Number(p.delivery || 0) }))); }).catch(() => {});    setLoggedIn(localStorage.getItem("kinskidLoggedIn") === "yes");
     setFavorites(JSON.parse(localStorage.getItem("kinskidFavorites") || "[]"));
   }, []);
 
