@@ -225,6 +225,16 @@ export default function Home() {
     return "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   }
 
+  async function shareProduct(product) {
+    const text = product.name + " - GH₵" + product.price + " in " + product.location + " on KINSKID'S Market";
+    const url = window.location.href;
+    if (navigator.share) {
+      try { await navigator.share({ title: product.name, text: text, url: url }); } catch (e) {}
+    } else {
+      window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank");
+    }
+  }
+
   return (
     <main className="min-h-screen bg-gray-100 text-black pb-20">
       <header className="bg-green-700 text-white p-4">
@@ -347,6 +357,7 @@ export default function Home() {
               <p><b>Total with delivery:</b> GH₵ {Number(selected.price) + Number(selected.delivery || 0)}</p>
               <p className="mt-3 text-gray-600">{selected.description || "Quality " + selected.name + " available in " + selected.location + ". Chat or call the seller to confirm availability before payment. Meet in a safe public place."}</p>
               <button onClick={() => toggleFavorite(selected.id)} className="mt-4 w-full bg-pink-500 text-white font-bold py-3 rounded">{favorites.includes(selected.id) ? "❤️ Saved to Favorites" : "🤍 Save to Favorites"}</button>
+              <button onClick={() => shareProduct(selected)} className="mt-3 w-full bg-purple-600 text-white font-bold py-3 rounded">🔗 Share Product</button>
               {myProducts.some((p) => p.id === selected.id) && <button onClick={() => startEdit(selected)} className="mt-3 w-full bg-blue-600 text-white font-bold py-3 rounded">✏️ Edit This Product</button>}
               <div className="grid grid-cols-2 gap-3 mt-3">
                 <a href={"tel:" + (selected.phone || "0240000000")} className="text-center bg-blue-600 text-white font-bold py-3 rounded">📞 Call Seller</a>
