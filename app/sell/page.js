@@ -98,7 +98,7 @@ export default function SellPage() {
           "Content-Type": "application/json",
           Prefer: "return=minimal",
         },
-                body: JSON.stringify({ ...newProduct, email: undefined, emoji: undefined }),,
+                body: JSON.stringify({ ...newProduct, email: undefined, emoji: undefined }),
       });
       if (!res.ok) {
         const err = await res.text();
