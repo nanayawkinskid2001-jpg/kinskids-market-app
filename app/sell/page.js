@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+const SUPABASE_URL = "https://mjkczgjwyreavhxzowim.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7sNxsxXCy_j5CP-tgtQCzQ_3EWdDLEo";
 
 const ghanaLocations = {
   "Greater Accra": ["Ablekuma Central", "Ablekuma North", "Ablekuma West", "Accra Metropolitan", "Ada East", "Ada West", "Adentan", "Ashaiman", "Ayawaso Central", "Ayawaso East", "Ayawaso North", "Ayawaso West", "Ga Central", "Ga East", "Ga North", "Ga South", "Ga West", "Korle Klottey", "Kpone Katamanso", "Krowor", "La Dade Kotopon", "La Nkwantanang Madina", "Ledzokuku", "Ningo Prampram", "Okaikwei North", "Shai Osudoku", "Tema Metropolitan", "Tema West", "Weija Gbawe"],
@@ -85,11 +87,20 @@ export default function SellPage() {
       emoji,
       image: image || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300&q=60&auto=format&fit=crop",
     };
-    const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
-    saved.unshift(newProduct);
-    localStorage.setItem("myProducts", JSON.stringify(saved));
-    alert("Product posted successfully!");
-    window.location.href = "/";
+       const { id, email, emoji, ...productToSave } = newProduct;
+    fetch(SUPABASE_URL + "/rest/v1/products", {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(productToSave)
+    }).then(() => {
+      alert("Product posted successfully!");
+      window.location.href = "/";
+    });
   }
 
   if (!loggedIn) {
