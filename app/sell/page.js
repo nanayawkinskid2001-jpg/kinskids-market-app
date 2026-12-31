@@ -3,6 +3,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
+const SUPABASE_URL = "https://mjkczgjwyreavhxzowim.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7sNxsxXCy_j5CP-tgtQCzQ_3EWdDLEo";
+
 const ghanaLocations = {
   "Greater Accra": ["Ablekuma Central", "Ablekuma North", "Ablekuma West", "Accra Metropolitan", "Ada East", "Ada West", "Adentan", "Ashaiman", "Ayawaso Central", "Ayawaso East", "Ayawaso North", "Ayawaso West", "Ga Central", "Ga East", "Ga North", "Ga South", "Ga West", "Korle Klottey", "Kpone Katamanso", "Krowor", "La Dade Kotopon", "La Nkwantanang Madina", "Ledzokuku", "Ningo Prampram", "Okaikwei North", "Shai Osudoku", "Tema Metropolitan", "Tema West", "Weija Gbawe"],
   "Ashanti": ["Adansi Asokwa", "Adansi North", "Adansi South", "Afigya Kwabre North", "Afigya Kwabre South", "Ahafo Ano North", "Ahafo Ano South East", "Ahafo Ano South West", "Akrofuom", "Amansie Central", "Amansie South", "Amansie West", "Asante Akim Central", "Asante Akim North", "Asante Akim South", "Asokore Mampong", "Asokwa", "Atwima Kwanwoma", "Atwima Mponua", "Atwima Nwabiagya", "Atwima Nwabiagya North", "Bekwai", "Bosome Freho", "Bosomtwe", "Ejisu", "Ejura Sekyedumase", "Juaben", "Kwabre East", "Kwadaso", "Kumasi Metropolitan", "Mampong", "Obuasi East", "Obuasi Municipal", "Offinso Municipal", "Offinso North", "Oforikrom", "Old Tafo", "Sekyere Afram Plains", "Sekyere Central", "Sekyere East", "Sekyere Kumawu", "Sekyere South", "Suame"],
@@ -37,6 +40,7 @@ export default function SellPage() {
   const [emoji, setEmoji] = useState("🛍️");
   const [image, setImage] = useState("");
   const [loggedIn, setLoggedIn] = useState(false);
+  const [posting, setPosting] = useState(false);
 
   const subcategories = {
     Phones: ["iPhone", "Samsung", "Tecno", "Infinix", "Nokia", "Itel", "Xiaomi", "Other"],
@@ -66,10 +70,10 @@ export default function SellPage() {
     reader.readAsDataURL(file);
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    setPosting(true);
     const newProduct = {
-      id: Date.now(),
       name,
       price: Number(price),
       region,
@@ -85,8 +89,30 @@ export default function SellPage() {
       emoji,
       image: image || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300&q=60&auto=format&fit=crop",
     };
+    try {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/products", {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify(newProduct),
+      });
+      if (!res.ok) {
+        const err = await res.text();
+        alert("Supabase error: " + err);
+        setPosting(false);
+        return;
+      }
+    } catch (err) {
+      alert("Network error: " + err.message);
+      setPosting(false);
+      return;
+    }
     const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
-    saved.unshift(newProduct);
+    saved.unshift({ id: Date.now(), ...newProduct });
     localStorage.setItem("myProducts", JSON.stringify(saved));
     alert("Product posted successfully!");
     window.location.href = "/";
@@ -154,7 +180,7 @@ export default function SellPage() {
           <option value="🛍️">🛍️ General</option><option value="📱">📱 Phone</option><option value="👟">👟 Fashion</option><option value="📺">📺 Electronics</option><option value="🚗">🚗 Car</option><option value="📚">📚 Education</option><option value="🍚">🍚 Food</option><option value="💄">💄 Beauty</option>
         </select>
 
-        <button className="w-full bg-green-700 text-white py-3 rounded font-bold">Post Product</button>
+        <button disabled={posting} className="w-full bg-green-700 text-white py-3 rounded font-bold">{posting ? "Posting..." : "Post Product"}</button>
       </form>
     </main>
   );
