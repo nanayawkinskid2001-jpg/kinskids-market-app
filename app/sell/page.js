@@ -97,9 +97,16 @@ export default function SellPage() {
         Prefer: "return=minimal"
       },
       body: JSON.stringify(productToSave)
-    }).then(() => {
+        }).then(async (res) => {
+      const text = await res.text();
+      if (!res.ok) {
+        alert("Error " + res.status + ": " + text);
+        return;
+      }
       alert("Product posted successfully!");
       window.location.href = "/";
+    }).catch((err) => {
+      alert("Network error: " + err.message);
     });
   }
 
