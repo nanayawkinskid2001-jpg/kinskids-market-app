@@ -230,7 +230,7 @@ export default function Home() {
       <header className="bg-green-700 text-white p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="bg-white text-green-700 font-bold text-2xl w-11 h-11 rounded-full flex items-center justify-center">K</div>
+            <img src="/logo.png" alt="KINSKID logo" className="bg-white w-12 h-12 rounded-full object-contain p-1" />
             <h1 className="text-2xl font-bold">KINSKID'S Market</h1>
           </div>
           <Link href="/sell" className="bg-yellow-400 text-black font-bold px-4 py-2 rounded-full">+ Sell</Link>
@@ -248,7 +248,7 @@ export default function Home() {
 
       {showShop && (
         <section className="m-4 bg-orange-500 text-white rounded-2xl p-5 shadow">
-          <div className="flex items-center gap-3"><div className="bg-white text-orange-600 font-bold text-3xl w-14 h-14 rounded-full flex items-center justify-center">K</div><div><h2 className="text-2xl font-bold">🏪 My Shop</h2><p className="text-sm">KINSKID'S Market Seller</p></div></div>
+          <div className="flex items-center gap-3"><img src="/logo.png" alt="KINSKID logo" className="bg-white w-14 h-14 rounded-full object-contain p-1" /><div><h2 className="text-2xl font-bold">🏪 My Shop</h2><p className="text-sm">KINSKID'S Market Seller</p></div></div>
           <div className="grid grid-cols-2 gap-3 mt-4 text-center">
             <div className="bg-white text-black rounded-xl p-3"><p className="text-2xl font-bold">{myProducts.length}</p><p className="text-sm text-gray-500">Products</p></div>
             <div className="bg-white text-black rounded-xl p-3"><p className="text-2xl font-bold">GH₵ {shopTotal}</p><p className="text-sm text-gray-500">Total Value</p></div>
