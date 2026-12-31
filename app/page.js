@@ -226,7 +226,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-100 text-black">
+    <main className="min-h-screen bg-gray-100 text-black pb-20">
       <header className="bg-green-700 text-white p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -387,6 +387,14 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      <nav className="fixed bottom-0 left-0 right-0 bg-white shadow z-40 grid grid-cols-5 text-center text-xs font-bold py-2">
+        <button onClick={() => { setShowFavorites(false); setShowShop(false); setCategory("All"); setSubcategory("All"); window.scrollTo(0, 0); }} className="text-green-700">🏠<br />Home</button>
+        <button onClick={() => { setShowFavorites(true); setShowShop(false); window.scrollTo(0, 0); }} className="text-pink-500">❤️<br />Favorites</button>
+        <Link href="/sell" className="text-black"><span className="bg-yellow-400 w-11 h-11 rounded-full inline-flex items-center justify-center text-2xl">+</span><br />Sell</Link>
+        <button onClick={() => { setShowShop(true); setShowFavorites(false); window.scrollTo(0, 0); }} className="text-orange-500">🏪<br />My Shop</button>
+        {loggedIn ? <button onClick={signOut} className="text-red-600">👤<br />Sign Out</button> : <Link href="/login" className="text-blue-600">👤<br />Login</Link>}
+      </nav>
 
       <footer className="bg-green-900 text-white mt-8 p-6">
         <div className="flex items-center gap-3">
