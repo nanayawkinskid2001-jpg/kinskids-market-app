@@ -5,6 +5,54 @@ import Link from "next/link";
 
 const img = (id) => "https://images.unsplash.com/photo-" + id + "?w=300&q=60&auto=format&fit=crop";
 
+const ghanaLocations = {
+  "Greater Accra": ["Ablekuma Central", "Ablekuma North", "Ablekuma West", "Accra Metropolitan", "Ada East", "Ada West", "Adentan", "Ashaiman", "Ayawaso Central", "Ayawaso East", "Ayawaso North", "Ayawaso West", "Ga Central", "Ga East", "Ga North", "Ga South", "Ga West", "Korle Klottey", "Kpone Katamanso", "Krowor", "La Dade Kotopon", "La Nkwantanang Madina", "Ledzokuku", "Ningo Prampram", "Okaikwei North", "Shai Osudoku", "Tema Metropolitan", "Tema West", "Weija Gbawe"],
+  "Ashanti": ["Adansi Asokwa", "Adansi North", "Adansi South", "Afigya Kwabre North", "Afigya Kwabre South", "Ahafo Ano North", "Ahafo Ano South East", "Ahafo Ano South West", "Akrofuom", "Amansie Central", "Amansie South", "Amansie West", "Asante Akim Central", "Asante Akim North", "Asante Akim South", "Asokore Mampong", "Asokwa", "Atwima Kwanwoma", "Atwima Mponua", "Atwima Nwabiagya", "Atwima Nwabiagya North", "Bekwai", "Bosome Freho", "Bosomtwe", "Ejisu", "Ejura Sekyedumase", "Juaben", "Kwabre East", "Kwadaso", "Kumasi Metropolitan", "Mampong", "Obuasi East", "Obuasi Municipal", "Offinso Municipal", "Offinso North", "Oforikrom", "Old Tafo", "Sekyere Afram Plains", "Sekyere Central", "Sekyere East", "Sekyere Kumawu", "Sekyere South", "Suame"],
+  "Eastern": ["Abuakwa North", "Abuakwa South", "Achiase", "Akuapem North", "Akuapem South", "Akyemansa", "Asene Manso Akroso", "Asuogyaman", "Atiwa East", "Atiwa West", "Ayensuano", "Birim Central", "Birim North", "Birim South", "Denkyembour", "Fanteakwa North", "Fanteakwa South", "Kwaebibirem", "Kwahu Afram Plains North", "Kwahu Afram Plains South", "Kwahu East", "Kwahu South", "Kwahu West", "Lower Manya Krobo", "New Juaben North", "New Juaben South", "Nsawam Adoagyiri", "Okere", "Suhum", "Upper Manya Krobo", "Upper West Akim", "West Akim", "Yilo Krobo"],
+  "Central": ["Abura Asebu Kwamankese", "Agona East", "Agona West", "Ajumako Enyan Essiam", "Asikuma Odoben Brakwa", "Assin Central", "Assin North", "Assin South", "Awutu Senya East", "Awutu Senya West", "Cape Coast Metropolitan", "Effutu", "Ekumfi", "Gomoa Central", "Gomoa East", "Gomoa West", "Komenda Edina Eguafo Abirem", "Mfantseman", "Twifo Atti Morkwa", "Twifo Hemang Lower Denkyira", "Upper Denkyira East", "Upper Denkyira West"],
+  "Western": ["Ahanta West", "Amenfi Central", "Amenfi East", "Amenfi West", "Effia Kwesimintsim", "Ellembelle", "Jomoro", "Mpohor", "Nzema East", "Prestea Huni Valley", "Sekondi Takoradi Metropolitan", "Shama", "Tarkwa Nsuaem", "Wassa East"],
+  "Western North": ["Aowin", "Bia East", "Bia West", "Bibiani Anhwiaso Bekwai", "Bodi", "Juaboso", "Sefwi Akontombra", "Sefwi Wiawso", "Suaman"],
+  "Volta": ["Adaklu", "Afadzato South", "Agotime Ziope", "Akatsi North", "Akatsi South", "Anloga", "Central Tongu", "Ho Municipal", "Ho West", "Hohoe", "Keta", "Ketu North", "Ketu South", "Kpando", "North Dayi", "North Tongu", "South Dayi", "South Tongu"],
+  "Oti": ["Biakoye", "Guan", "Jasikan", "Kadjebi", "Krachi East", "Krachi Nchumuru", "Krachi West", "Nkwanta North", "Nkwanta South"],
+  "Bono": ["Banda", "Berekum East", "Berekum West", "Dormaa Central", "Dormaa East", "Dormaa West", "Jaman North", "Jaman South", "Sunyani Municipal", "Sunyani West", "Tain", "Wenchi"],
+  "Bono East": ["Atebubu Amantin", "Kintampo North", "Kintampo South", "Nkoranza North", "Nkoranza South", "Pru East", "Pru West", "Sene East", "Sene West", "Techiman Municipal", "Techiman North"],
+  "Ahafo": ["Asunafo North", "Asunafo South", "Asutifi North", "Asutifi South", "Tano North", "Tano South"],
+  "Northern": ["Gushegu", "Karaga", "Kpandai", "Kumbungu", "Mion", "Nanumba North", "Nanumba South", "Nanton", "Saboba", "Sagnarigu", "Savelugu", "Tamale Metropolitan", "Tatale Sanguli", "Tolon", "Yendi", "Zabzugu"],
+  "Savannah": ["Bole", "Central Gonja", "East Gonja", "North East Gonja", "North Gonja", "Sawla Tuna Kalba", "West Gonja"],
+  "North East": ["Bunkpurugu Nyankpanduri", "Chereponi", "East Mamprusi", "Mamprugu Moagduri", "West Mamprusi", "Yunyoo Nasuan"],
+  "Upper East": ["Bawku Municipal", "Bawku West", "Binduri", "Bolgatanga East", "Bolgatanga Municipal", "Bongo", "Builsa North", "Builsa South", "Garu", "Kassena Nankana East", "Kassena Nankana West", "Nabdam", "Pusiga", "Talensi", "Tempane"],
+  "Upper West": ["Daffiama Bussie Issa", "Jirapa", "Lambussie Karni", "Lawra", "Nadowli Kaleo", "Nandom", "Sissala East", "Sissala West", "Wa East", "Wa Municipal", "Wa West"],
+};
+
+function productRegion(product) {
+  if (product.region) return product.region;
+  const loc = (product.location || "").toLowerCase();
+  if (loc.includes("kumasi") || loc.includes("knust")) return "Ashanti";
+  if (loc.includes("takoradi")) return "Western";
+  if (loc.includes("tamale")) return "Northern";
+  if (loc.includes("ho")) return "Volta";
+  if (loc.includes("sunyani")) return "Bono";
+  if (loc.includes("koforidua")) return "Eastern";
+  return "Greater Accra";
+}
+
+function productDistrict(product) {
+  if (product.district) return product.district;
+  const loc = (product.location || "").toLowerCase();
+  if (loc.includes("kumasi") || loc.includes("knust")) return "Kumasi Metropolitan";
+  if (loc.includes("tema")) return "Tema Metropolitan";
+  if (loc.includes("madina")) return "La Nkwantanang Madina";
+  if (loc.includes("osu")) return "Korle Klottey";
+  if (loc.includes("legon")) return "Ayawaso West";
+  if (loc.includes("spintex")) return "Ledzokuku";
+  if (loc.includes("takoradi")) return "Sekondi Takoradi Metropolitan";
+  if (loc.includes("tamale")) return "Tamale Metropolitan";
+  if (loc.includes("ho")) return "Ho Municipal";
+  if (loc.includes("sunyani")) return "Sunyani Municipal";
+  if (loc.includes("koforidua")) return "New Juaben South";
+  return "Accra Metropolitan";
+}
+
 export default function Home() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -19,20 +67,18 @@ export default function Home() {
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState({ name: "", price: "", location: "", delivery: "", phone: "", category: "Phones", subcategory: "iPhone", description: "" });
   const [sort, setSort] = useState("default");
-  const [locationFilter, setLocationFilter] = useState("All Locations");
+  const [regionFilter, setRegionFilter] = useState("All Regions");
+  const [districtFilter, setDistrictFilter] = useState("All Districts");
   const [maxPrice, setMaxPrice] = useState("");
 
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
-    setMyProducts(saved);
+    setMyProducts(JSON.parse(localStorage.getItem("myProducts") || "[]"));
     setLoggedIn(localStorage.getItem("kinskidLoggedIn") === "yes");
     setFavorites(JSON.parse(localStorage.getItem("kinskidFavorites") || "[]"));
   }, []);
 
   function toggleFavorite(id) {
-    let updated;
-    if (favorites.includes(id)) updated = favorites.filter((f) => f !== id);
-    else updated = [...favorites, id];
+    const updated = favorites.includes(id) ? favorites.filter((f) => f !== id) : [...favorites, id];
     setFavorites(updated);
     localStorage.setItem("kinskidFavorites", JSON.stringify(updated));
   }
@@ -67,7 +113,6 @@ export default function Home() {
   }
 
   const categories = ["All", "Phones", "Fashion", "Electronics", "Home", "Cars", "Beauty", "Food", "Sports", "Baby & Kids", "Building", "Agriculture", "Education", "Services"];
-  const locations = ["All Locations", "Accra", "Kumasi", "Tema", "Takoradi", "Tamale", "Ho", "Madina", "Spintex", "Osu", "Legon"];
 
   const subcategories = {
     Phones: ["iPhone", "Samsung", "Tecno", "Infinix", "Nokia", "Itel", "Xiaomi", "Other"],
@@ -157,14 +202,15 @@ export default function Home() {
   const shopTotal = myProducts.reduce((sum, p) => sum + Number(p.price || 0), 0);
 
   let filteredProducts = products.filter((product) => {
-    const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase()) || (product.location || "").toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "All" || product.category === category;
     const matchesSub = subcategory === "All" || product.subcategory === subcategory;
     const matchesFavorite = !showFavorites || favorites.includes(product.id);
     const matchesShop = !showShop || myProducts.some((p) => p.id === product.id);
-    const matchesLocation = locationFilter === "All Locations" || (product.location || "").toLowerCase().includes(locationFilter.toLowerCase());
+    const matchesRegion = regionFilter === "All Regions" || productRegion(product) === regionFilter;
+    const matchesDistrict = districtFilter === "All Districts" || productDistrict(product) === districtFilter;
     const matchesPrice = !maxPrice || Number(product.price) <= Number(maxPrice);
-    return matchesSearch && matchesCategory && matchesSub && matchesFavorite && matchesShop && matchesLocation && matchesPrice;
+    return matchesSearch && matchesCategory && matchesSub && matchesFavorite && matchesShop && matchesRegion && matchesDistrict && matchesPrice;
   });
 
   if (sort === "low") filteredProducts = [...filteredProducts].sort((a, b) => Number(a.price) - Number(b.price));
@@ -197,7 +243,7 @@ export default function Home() {
           <button onClick={() => { setShowFavorites(!showFavorites); setShowShop(false); setVisible(8); }} className="bg-pink-500 text-white px-4 py-2 rounded-full">❤️ Favorites ({favorites.length})</button>
           {loggedIn ? <button onClick={signOut} className="bg-red-600 text-white px-4 py-2 rounded-full">Sign Out</button> : (<><Link href="/login" className="bg-blue-600 text-white px-4 py-2 rounded-full">Login</Link><Link href="/register" className="bg-purple-600 text-white px-4 py-2 rounded-full">Register</Link></>)}
         </nav>
-        <input value={search} onChange={(e) => { setSearch(e.target.value); setVisible(8); }} placeholder="Search products..." className="mt-3 w-full p-3 rounded text-black bg-white" />
+        <input value={search} onChange={(e) => { setSearch(e.target.value); setVisible(8); }} placeholder="Search products or town..." className="mt-3 w-full p-3 rounded text-black bg-white" />
       </header>
 
       {showShop && (
@@ -230,19 +276,24 @@ export default function Home() {
       )}
 
       <section className="mx-4 mb-4 bg-white rounded-xl p-4 shadow">
-        <h2 className="font-bold mb-3">🔍 Sort & Filter</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <h2 className="font-bold mb-3">📍 Location, Sort & Filter</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <select value={regionFilter} onChange={(e) => { setRegionFilter(e.target.value); setDistrictFilter("All Districts"); setVisible(8); }} className="border p-3 rounded bg-green-50 w-full">
+            <option>All Regions</option>
+            {Object.keys(ghanaLocations).map((r) => <option key={r} value={r}>{r} Region</option>)}
+          </select>
+          <select value={districtFilter} onChange={(e) => { setDistrictFilter(e.target.value); setVisible(8); }} className="border p-3 rounded bg-green-50 w-full" disabled={regionFilter === "All Regions"}>
+            <option>All Districts</option>
+            {regionFilter !== "All Regions" && ghanaLocations[regionFilter].map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
           <select value={sort} onChange={(e) => { setSort(e.target.value); setVisible(8); }} className="border p-3 rounded bg-white w-full">
             <option value="default">Sort: Default</option><option value="low">Price: Cheapest First</option><option value="high">Price: Expensive First</option><option value="name">Name: A to Z</option><option value="free">Delivery: Free First</option>
-          </select>
-          <select value={locationFilter} onChange={(e) => { setLocationFilter(e.target.value); setVisible(8); }} className="border p-3 rounded bg-white w-full">
-            {locations.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
           </select>
           <input type="number" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setVisible(8); }} placeholder="Max price GH₵ e.g. 500" className="border p-3 rounded w-full" />
         </div>
         <div className="flex justify-between items-center mt-3">
-          <p className="text-sm text-gray-500">{filteredProducts.length} product(s) found{subcategory !== "All" ? " in " + subcategory : ""}</p>
-          <button onClick={() => { setSort("default"); setLocationFilter("All Locations"); setMaxPrice(""); setSearch(""); setCategory("All"); setSubcategory("All"); }} className="bg-red-600 text-white font-bold px-4 py-2 rounded-full text-sm">Clear Filters</button>
+          <p className="text-sm text-gray-500">{filteredProducts.length} product(s) found{regionFilter !== "All Regions" ? " in " + regionFilter : ""}{districtFilter !== "All Districts" ? " → " + districtFilter : ""}</p>
+          <button onClick={() => { setSort("default"); setRegionFilter("All Regions"); setDistrictFilter("All Districts"); setMaxPrice(""); setSearch(""); setCategory("All"); setSubcategory("All"); }} className="bg-red-600 text-white font-bold px-4 py-2 rounded-full text-sm">Clear Filters</button>
         </div>
       </section>
 
@@ -257,7 +308,8 @@ export default function Home() {
             <h2 onClick={() => setSelected(product)} className="font-bold mt-2 cursor-pointer">{product.name}</h2>
             <p className="text-green-700 font-bold">GH₵ {product.price}</p>
             <p className="text-xs bg-yellow-100 inline-block px-2 py-1 rounded-full mt-1">{product.category}{product.subcategory ? " • " + product.subcategory : ""}</p>
-            <p className="text-sm text-gray-500 mt-1">{product.location}</p>
+            <p className="text-sm text-gray-500 mt-1">📍 {product.location}</p>
+            <p className="text-xs text-gray-400">{productDistrict(product)}, {productRegion(product)} Region</p>
             <p className="text-sm text-gray-500">Delivery: {product.delivery === 0 ? "Free" : "GH₵ " + product.delivery}</p>
             <button onClick={() => setSelected(product)} className="mt-3 w-full bg-yellow-400 text-black font-bold py-2 rounded">View Details</button>
             <a href={whatsappLink(product)} target="_blank" className="mt-2 block text-center w-full bg-green-700 text-white py-2 rounded">Chat Seller</a>
@@ -275,7 +327,7 @@ export default function Home() {
 
       {filteredProducts.length === 0 && (
         <div className="text-center pb-8 px-4">
-          <p className="text-gray-500">{showShop ? "Your shop is empty. Post your first product!" : showFavorites ? "No favorites yet." : "No product here yet. Be the first to sell " + (subcategory !== "All" ? subcategory : category) + "!"}</p>
+          <p className="text-gray-500">No product here yet. Be the first to sell in this area!</p>
           <Link href="/sell" className="inline-block mt-3 bg-green-700 text-white font-bold px-6 py-3 rounded-full">+ Sell Product</Link>
         </div>
       )}
@@ -288,7 +340,9 @@ export default function Home() {
               <div className="flex justify-between items-start"><h2 className="text-2xl font-bold">{selected.name}</h2><button onClick={() => setSelected(null)} className="bg-red-600 text-white font-bold w-9 h-9 rounded-full">X</button></div>
               <p className="text-green-700 text-2xl font-bold mt-2">GH₵ {selected.price}</p>
               <p className="mt-3"><b>Category:</b> {selected.category}{selected.subcategory ? " → " + selected.subcategory : ""}</p>
-              <p><b>Location:</b> {selected.location}</p>
+              <p><b>📍 Town:</b> {selected.town || selected.location}</p>
+              <p><b>📍 District:</b> {productDistrict(selected)}</p>
+              <p><b>📍 Region:</b> {productRegion(selected)} Region</p>
               <p><b>Delivery:</b> {selected.delivery === 0 ? "Free" : "GH₵ " + selected.delivery}</p>
               <p><b>Total with delivery:</b> GH₵ {Number(selected.price) + Number(selected.delivery || 0)}</p>
               <p className="mt-3 text-gray-600">{selected.description || "Quality " + selected.name + " available in " + selected.location + ". Chat or call the seller to confirm availability before payment. Meet in a safe public place."}</p>
