@@ -70,17 +70,63 @@ export default function Home() {
   const [regionFilter, setRegionFilter] = useState("All Regions");
   const [districtFilter, setDistrictFilter] = useState("All Districts");
   const [maxPrice, setMaxPrice] = useState("");
+  const [deletedIds, setDeletedIds] = useState([]);
 
   useEffect(() => {
     setMyProducts(JSON.parse(localStorage.getItem("myProducts") || "[]"));
     setLoggedIn(localStorage.getItem("kinskidLoggedIn") === "yes");
     setFavorites(JSON.parse(localStorage.getItem("kinskidFavorites") || "[]"));
+    setDeletedIds(JSON.parse(localStorage.getItem("kinskidDeleted") || "[]"));
   }, []);
 
+  function isFavorite(id) {
+    return favorites.map(String).includes(String(id));
+  }
+
   function toggleFavorite(id) {
-    const updated = favorites.includes(id) ? favorites.filter((f) => f !== id) : [...favorites, id];
+    const updated = isFavorite(id) ? favorites.filter((f) => String(f) !== String(id)) : [...favorites, id];
     setFavorites(updated);
     localStorage.setItem("kinskidFavorites", JSON.stringify(updated));
+  }
+
+  function openFavorites() {
+    setShowFavorites(true);
+    setShowShop(false);
+    setSearch("");
+    setCategory("All");
+    setSubcategory("All");
+    setRegionFilter("All Regions");
+    setDistrictFilter("All Districts");
+    setMaxPrice("");
+    setSort("default");
+    setVisible(100);
+    window.scrollTo(0, 0);
+  }
+
+  function openHome() {
+    setShowFavorites(false);
+    setShowShop(false);
+    setSearch("");
+    setCategory("All");
+    setSubcategory("All");
+    setRegionFilter("All Regions");
+    setDistrictFilter("All Districts");
+    setMaxPrice("");
+    setVisible(8);
+    window.scrollTo(0, 0);
+  }
+
+  function openShop() {
+    setShowShop(true);
+    setShowFavorites(false);
+    setSearch("");
+    setCategory("All");
+    setSubcategory("All");
+    setRegionFilter("All Regions");
+    setDistrictFilter("All Districts");
+    setMaxPrice("");
+    setVisible(100);
+    window.scrollTo(0, 0);
   }
 
   function signOut() {
@@ -91,10 +137,14 @@ export default function Home() {
 
   function deleteProduct(id) {
     if (!confirm("Delete this product?")) return;
-    const updated = myProducts.filter((p) => p.id !== id);
+    const updated = myProducts.filter((p) => String(p.id) !== String(id));
     setMyProducts(updated);
     localStorage.setItem("myProducts", JSON.stringify(updated));
+    const updatedDeleted = [...deletedIds, id];
+    setDeletedIds(updatedDeleted);
+    localStorage.setItem("kinskidDeleted", JSON.stringify(updatedDeleted));
     setSelected(null);
+    alert("Product deleted ✅");
   }
 
   function startEdit(product) {
@@ -198,19 +248,19 @@ export default function Home() {
     { id: 65, name: "Hair Braiding", price: 180, location: "Madina, Accra", delivery: 0, image: img("1560066984-138dadb4c035"), category: "Services", subcategory: "Hair", phone: "0240000000" },
   ];
 
-  const products = [...myProducts, ...sampleProducts];
+  const products = [...myProducts, ...sampleProducts].filter((p) => !deletedIds.map(String).includes(String(p.id)));
   const shopTotal = myProducts.reduce((sum, p) => sum + Number(p.price || 0), 0);
 
   let filteredProducts = products.filter((product) => {
+    if (showFavorites) return isFavorite(product.id);
+    if (showShop) return myProducts.some((p) => String(p.id) === String(product.id));
     const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase()) || (product.location || "").toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === "All" || product.category === category;
     const matchesSub = subcategory === "All" || product.subcategory === subcategory;
-    const matchesFavorite = !showFavorites || favorites.includes(product.id);
-    const matchesShop = !showShop || myProducts.some((p) => p.id === product.id);
     const matchesRegion = regionFilter === "All Regions" || productRegion(product) === regionFilter;
     const matchesDistrict = districtFilter === "All Districts" || productDistrict(product) === districtFilter;
     const matchesPrice = !maxPrice || Number(product.price) <= Number(maxPrice);
-    return matchesSearch && matchesCategory && matchesSub && matchesFavorite && matchesShop && matchesRegion && matchesDistrict && matchesPrice;
+    return matchesSearch && matchesCategory && matchesSub && matchesRegion && matchesDistrict && matchesPrice;
   });
 
   if (sort === "low") filteredProducts = [...filteredProducts].sort((a, b) => Number(a.price) - Number(b.price));
@@ -247,13 +297,13 @@ export default function Home() {
         </div>
         <p className="text-sm mt-1">Buy and sell anything in Ghana</p>
         <nav className="flex gap-2 mt-3 font-bold text-sm flex-wrap">
-          <button onClick={() => { setShowFavorites(false); setShowShop(false); setCategory("All"); setSubcategory("All"); }} className="bg-white text-green-700 px-4 py-2 rounded-full">Home</button>
+          <button onClick={openHome} className="bg-white text-green-700 px-4 py-2 rounded-full">Home</button>
           <Link href="/sell" className="bg-yellow-400 text-black px-4 py-2 rounded-full">Sell</Link>
-          <button onClick={() => { setShowShop(!showShop); setShowFavorites(false); setVisible(8); }} className="bg-orange-500 text-white px-4 py-2 rounded-full">🏪 My Shop ({myProducts.length})</button>
-          <button onClick={() => { setShowFavorites(!showFavorites); setShowShop(false); setVisible(8); }} className="bg-pink-500 text-white px-4 py-2 rounded-full">❤️ Favorites ({favorites.length})</button>
+          <button onClick={openShop} className="bg-orange-500 text-white px-4 py-2 rounded-full">🏪 My Shop ({myProducts.length})</button>
+          <button onClick={openFavorites} className="bg-pink-500 text-white px-4 py-2 rounded-full">❤️ Favorites ({favorites.length})</button>
           {loggedIn ? <button onClick={signOut} className="bg-red-600 text-white px-4 py-2 rounded-full">Sign Out</button> : (<><Link href="/login" className="bg-blue-600 text-white px-4 py-2 rounded-full">Login</Link><Link href="/register" className="bg-purple-600 text-white px-4 py-2 rounded-full">Register</Link></>)}
         </nav>
-        <input value={search} onChange={(e) => { setSearch(e.target.value); setVisible(8); }} placeholder="Search products or town..." className="mt-3 w-full p-3 rounded text-black bg-white" />
+        <input value={search} onChange={(e) => { setSearch(e.target.value); setShowFavorites(false); setShowShop(false); setVisible(8); }} placeholder="Search products or town..." className="mt-3 w-full p-3 rounded text-black bg-white" />
       </header>
 
       {showShop && (
@@ -267,53 +317,57 @@ export default function Home() {
         </section>
       )}
 
-      <div className="p-4 pb-2 flex gap-2 flex-wrap">
-        {categories.map((cat) => (
-          <button key={cat} onClick={() => { setCategory(cat); setSubcategory("All"); setVisible(8); }} className={category === cat ? "bg-green-700 text-white px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow"}>{cat}</button>
-        ))}
-      </div>
-
-      {category !== "All" && subcategories[category] && (
-        <div className="px-4 pb-4">
-          <p className="text-sm font-bold text-gray-600 mb-2">{category} → choose type:</p>
-          <div className="flex gap-2 flex-wrap">
-            <button onClick={() => { setSubcategory("All"); setVisible(8); }} className={subcategory === "All" ? "bg-yellow-400 text-black font-bold px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow border border-yellow-400"}>All {category}</button>
-            {subcategories[category].map((sub) => (
-              <button key={sub} onClick={() => { setSubcategory(sub); setVisible(8); }} className={subcategory === sub ? "bg-yellow-400 text-black font-bold px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow border border-yellow-400"}>{sub}</button>
+      {!showFavorites && !showShop && (
+        <>
+          <div className="p-4 pb-2 flex gap-2 flex-wrap">
+            {categories.map((cat) => (
+              <button key={cat} onClick={() => { setCategory(cat); setSubcategory("All"); setVisible(8); }} className={category === cat ? "bg-green-700 text-white px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow"}>{cat}</button>
             ))}
           </div>
-        </div>
+
+          {category !== "All" && subcategories[category] && (
+            <div className="px-4 pb-4">
+              <p className="text-sm font-bold text-gray-600 mb-2">{category} → choose type:</p>
+              <div className="flex gap-2 flex-wrap">
+                <button onClick={() => { setSubcategory("All"); setVisible(8); }} className={subcategory === "All" ? "bg-yellow-400 text-black font-bold px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow border border-yellow-400"}>All {category}</button>
+                {subcategories[category].map((sub) => (
+                  <button key={sub} onClick={() => { setSubcategory(sub); setVisible(8); }} className={subcategory === sub ? "bg-yellow-400 text-black font-bold px-4 py-2 rounded-full" : "bg-white text-black px-4 py-2 rounded-full shadow border border-yellow-400"}>{sub}</button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <section className="mx-4 mb-4 bg-white rounded-xl p-4 shadow">
+            <h2 className="font-bold mb-3">📍 Location, Sort & Filter</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <select value={regionFilter} onChange={(e) => { setRegionFilter(e.target.value); setDistrictFilter("All Districts"); setVisible(8); }} className="border p-3 rounded bg-green-50 w-full">
+                <option>All Regions</option>
+                {Object.keys(ghanaLocations).map((r) => <option key={r} value={r}>{r} Region</option>)}
+              </select>
+              <select value={districtFilter} onChange={(e) => { setDistrictFilter(e.target.value); setVisible(8); }} className="border p-3 rounded bg-green-50 w-full" disabled={regionFilter === "All Regions"}>
+                <option>All Districts</option>
+                {regionFilter !== "All Regions" && ghanaLocations[regionFilter].map((d) => <option key={d} value={d}>{d}</option>)}
+              </select>
+              <select value={sort} onChange={(e) => { setSort(e.target.value); setVisible(8); }} className="border p-3 rounded bg-white w-full">
+                <option value="default">Sort: Default</option><option value="low">Price: Cheapest First</option><option value="high">Price: Expensive First</option><option value="name">Name: A to Z</option><option value="free">Delivery: Free First</option>
+              </select>
+              <input type="number" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setVisible(8); }} placeholder="Max price GH₵ e.g. 500" className="border p-3 rounded w-full" />
+            </div>
+            <div className="flex justify-between items-center mt-3">
+              <p className="text-sm text-gray-500">{filteredProducts.length} product(s) found{regionFilter !== "All Regions" ? " in " + regionFilter : ""}{districtFilter !== "All Districts" ? " → " + districtFilter : ""}</p>
+              <button onClick={openHome} className="bg-red-600 text-white font-bold px-4 py-2 rounded-full text-sm">Clear Filters</button>
+            </div>
+          </section>
+        </>
       )}
 
-      <section className="mx-4 mb-4 bg-white rounded-xl p-4 shadow">
-        <h2 className="font-bold mb-3">📍 Location, Sort & Filter</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <select value={regionFilter} onChange={(e) => { setRegionFilter(e.target.value); setDistrictFilter("All Districts"); setVisible(8); }} className="border p-3 rounded bg-green-50 w-full">
-            <option>All Regions</option>
-            {Object.keys(ghanaLocations).map((r) => <option key={r} value={r}>{r} Region</option>)}
-          </select>
-          <select value={districtFilter} onChange={(e) => { setDistrictFilter(e.target.value); setVisible(8); }} className="border p-3 rounded bg-green-50 w-full" disabled={regionFilter === "All Regions"}>
-            <option>All Districts</option>
-            {regionFilter !== "All Regions" && ghanaLocations[regionFilter].map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
-          <select value={sort} onChange={(e) => { setSort(e.target.value); setVisible(8); }} className="border p-3 rounded bg-white w-full">
-            <option value="default">Sort: Default</option><option value="low">Price: Cheapest First</option><option value="high">Price: Expensive First</option><option value="name">Name: A to Z</option><option value="free">Delivery: Free First</option>
-          </select>
-          <input type="number" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value); setVisible(8); }} placeholder="Max price GH₵ e.g. 500" className="border p-3 rounded w-full" />
-        </div>
-        <div className="flex justify-between items-center mt-3">
-          <p className="text-sm text-gray-500">{filteredProducts.length} product(s) found{regionFilter !== "All Regions" ? " in " + regionFilter : ""}{districtFilter !== "All Districts" ? " → " + districtFilter : ""}</p>
-          <button onClick={() => { setSort("default"); setRegionFilter("All Regions"); setDistrictFilter("All Districts"); setMaxPrice(""); setSearch(""); setCategory("All"); setSubcategory("All"); }} className="bg-red-600 text-white font-bold px-4 py-2 rounded-full text-sm">Clear Filters</button>
-        </div>
-      </section>
+      {showFavorites && <h2 className="px-4 pt-4 font-bold text-xl">❤️ My Favorites ({filteredProducts.length})</h2>}
+      {showShop && <h2 className="px-4 font-bold text-xl">My Products ({filteredProducts.length})</h2>}
 
-      {showFavorites && <h2 className="px-4 font-bold text-xl">❤️ My Favorites</h2>}
-      {showShop && <h2 className="px-4 font-bold text-xl">My Products</h2>}
-
-      <section className="px-4 pb-4 grid grid-cols-2 md:grid-cols-3 gap-4">
+      <section className="px-4 py-4 grid grid-cols-2 md:grid-cols-3 gap-4">
         {filteredProducts.slice(0, visible).map((product) => (
           <div key={product.id} className="bg-white rounded-xl p-4 shadow relative">
-            <button onClick={() => toggleFavorite(product.id)} className="absolute top-2 right-2 z-10 bg-white shadow w-10 h-10 rounded-full text-xl">{favorites.includes(product.id) ? "❤️" : "🤍"}</button>
+            <button onClick={() => toggleFavorite(product.id)} className="absolute top-2 right-2 z-10 bg-white shadow w-10 h-10 rounded-full text-xl">{isFavorite(product.id) ? "❤️" : "🤍"}</button>
             <img onClick={() => setSelected(product)} src={product.image} alt={product.name} loading="lazy" decoding="async" className="w-full h-32 object-cover rounded bg-gray-200 cursor-pointer" />
             <h2 onClick={() => setSelected(product)} className="font-bold mt-2 cursor-pointer">{product.name}</h2>
             <p className="text-green-700 font-bold">GH₵ {product.price}</p>
@@ -323,7 +377,7 @@ export default function Home() {
             <p className="text-sm text-gray-500">Delivery: {product.delivery === 0 ? "Free" : "GH₵ " + product.delivery}</p>
             <button onClick={() => setSelected(product)} className="mt-3 w-full bg-yellow-400 text-black font-bold py-2 rounded">View Details</button>
             <a href={whatsappLink(product)} target="_blank" className="mt-2 block text-center w-full bg-green-700 text-white py-2 rounded">Chat Seller</a>
-            {myProducts.some((p) => p.id === product.id) && (
+            {myProducts.some((p) => String(p.id) === String(product.id)) && (
               <div className="grid grid-cols-2 gap-2 mt-2">
                 <button onClick={() => startEdit(product)} className="bg-blue-600 text-white py-2 rounded font-bold">✏️ Edit</button>
                 <button onClick={() => deleteProduct(product.id)} className="bg-red-600 text-white py-2 rounded font-bold">Delete</button>
@@ -337,8 +391,8 @@ export default function Home() {
 
       {filteredProducts.length === 0 && (
         <div className="text-center pb-8 px-4">
-          <p className="text-gray-500">No product here yet. Be the first to sell in this area!</p>
-          <Link href="/sell" className="inline-block mt-3 bg-green-700 text-white font-bold px-6 py-3 rounded-full">+ Sell Product</Link>
+          <p className="text-gray-500">{showFavorites ? "No favorites yet. Press the heart on a product to add it here." : "No product here yet. Be the first to sell in this area!"}</p>
+          <button onClick={openHome} className="inline-block mt-3 bg-green-700 text-white font-bold px-6 py-3 rounded-full">Go Home</button>
         </div>
       )}
 
@@ -356,9 +410,10 @@ export default function Home() {
               <p><b>Delivery:</b> {selected.delivery === 0 ? "Free" : "GH₵ " + selected.delivery}</p>
               <p><b>Total with delivery:</b> GH₵ {Number(selected.price) + Number(selected.delivery || 0)}</p>
               <p className="mt-3 text-gray-600">{selected.description || "Quality " + selected.name + " available in " + selected.location + ". Chat or call the seller to confirm availability before payment. Meet in a safe public place."}</p>
-              <button onClick={() => toggleFavorite(selected.id)} className="mt-4 w-full bg-pink-500 text-white font-bold py-3 rounded">{favorites.includes(selected.id) ? "❤️ Saved to Favorites" : "🤍 Save to Favorites"}</button>
+              <button onClick={() => toggleFavorite(selected.id)} className="mt-4 w-full bg-pink-500 text-white font-bold py-3 rounded">{isFavorite(selected.id) ? "❤️ Saved to Favorites" : "🤍 Save to Favorites"}</button>
               <button onClick={() => shareProduct(selected)} className="mt-3 w-full bg-purple-600 text-white font-bold py-3 rounded">🔗 Share Product</button>
-              {myProducts.some((p) => p.id === selected.id) && <button onClick={() => startEdit(selected)} className="mt-3 w-full bg-blue-600 text-white font-bold py-3 rounded">✏️ Edit This Product</button>}
+              {myProducts.some((p) => String(p.id) === String(selected.id)) && <button onClick={() => startEdit(selected)} className="mt-3 w-full bg-blue-600 text-white font-bold py-3 rounded">✏️ Edit This Product</button>}
+              {myProducts.some((p) => String(p.id) === String(selected.id)) && <button onClick={() => deleteProduct(selected.id)} className="mt-3 w-full bg-red-600 text-white font-bold py-3 rounded">Delete This Product</button>}
               <div className="grid grid-cols-2 gap-3 mt-3">
                 <a href={"tel:" + (selected.phone || "0240000000")} className="text-center bg-blue-600 text-white font-bold py-3 rounded">📞 Call Seller</a>
                 <a href={whatsappLink(selected)} target="_blank" className="text-center bg-green-700 text-white font-bold py-3 rounded">WhatsApp</a>
@@ -400,10 +455,10 @@ export default function Home() {
       )}
 
       <nav className="fixed bottom-0 left-0 right-0 bg-white shadow z-40 grid grid-cols-5 text-center text-xs font-bold py-2">
-        <button onClick={() => { setShowFavorites(false); setShowShop(false); setCategory("All"); setSubcategory("All"); window.scrollTo(0, 0); }} className="text-green-700">🏠<br />Home</button>
-        <button onClick={() => { setShowFavorites(true); setShowShop(false); window.scrollTo(0, 0); }} className="text-pink-500">❤️<br />Favorites</button>
+        <button onClick={openHome} className="text-green-700">🏠<br />Home</button>
+        <button onClick={openFavorites} className="text-pink-500">❤️<br />Favorites</button>
         <Link href="/sell" className="text-black"><span className="bg-yellow-400 w-11 h-11 rounded-full inline-flex items-center justify-center text-2xl">+</span><br />Sell</Link>
-        <button onClick={() => { setShowShop(true); setShowFavorites(false); window.scrollTo(0, 0); }} className="text-orange-500">🏪<br />My Shop</button>
+        <button onClick={openShop} className="text-orange-500">🏪<br />My Shop</button>
         {loggedIn ? <button onClick={signOut} className="text-red-600">👤<br />Sign Out</button> : <Link href="/login" className="text-blue-600">👤<br />Login</Link>}
       </nav>
 
@@ -434,7 +489,7 @@ export default function Home() {
           <p>• Check product well before you pay</p>
           <p>• Do not send money before you see product</p>
         </div>
-        <p className="text-center text-xs text-green-200 mt-6">© 2026 KINSKID'S Market. All rights reserved.</p>
+        <p className="text-center text-xs text-green-200 mt-6">© 2027 KINSKID'S Market. All rights reserved.</p>
         <p className="text-center text-xs text-green-300 mt-1">Made in Ghana 🇬🇭</p>
       </footer>
     </main>
