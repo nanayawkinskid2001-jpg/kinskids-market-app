@@ -28,6 +28,7 @@ const ghanaLocations = {
 export default function SellPage() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
+  const [quantity, setQuantity] = useState("1");
   const [region, setRegion] = useState("Greater Accra");
   const [district, setDistrict] = useState(ghanaLocations["Greater Accra"][0]);
   const [town, setTown] = useState("");
@@ -76,6 +77,8 @@ export default function SellPage() {
     const newProduct = {
       name,
       price: Number(price),
+      quantity: Math.max(1, Number(quantity || 1)),
+      sold_out: false,
       region,
       district,
       town,
@@ -86,7 +89,6 @@ export default function SellPage() {
       description,
       category,
       subcategory,
-      emoji,
       image: image || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=300&q=60&auto=format&fit=crop",
     };
     try {
@@ -98,7 +100,7 @@ export default function SellPage() {
           "Content-Type": "application/json",
           Prefer: "return=minimal",
         },
-                body: JSON.stringify({ ...newProduct, email: undefined, emoji: undefined }),
+        body: JSON.stringify(newProduct),
       });
       if (!res.ok) {
         const err = await res.text();
@@ -111,9 +113,6 @@ export default function SellPage() {
       setPosting(false);
       return;
     }
-    const saved = JSON.parse(localStorage.getItem("myProducts") || "[]");
-    saved.unshift({ id: Date.now(), ...newProduct });
-    localStorage.setItem("myProducts", JSON.stringify(saved));
     alert("Product posted successfully!");
     window.location.href = "/";
   }
@@ -143,6 +142,9 @@ export default function SellPage() {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Product name" className="w-full border p-3 rounded" required />
         <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Price GH₵" className="w-full border p-3 rounded" required />
 
+        <label className="block font-bold text-sm">Quantity Available</label>
+        <input type="number" min="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="Quantity e.g. 1, 5, 10" className="w-full border p-3 rounded" required />
+
         <label className="block font-bold text-sm">📍 Region</label>
         <select value={region} onChange={(e) => { setRegion(e.target.value); setDistrict(ghanaLocations[e.target.value][0]); }} className="w-full border p-3 rounded bg-green-50">
           {Object.keys(ghanaLocations).map((r) => <option key={r} value={r}>{r} Region</option>)}
@@ -157,8 +159,13 @@ export default function SellPage() {
         <input value={town} onChange={(e) => setTown(e.target.value)} placeholder="Town e.g. Madina, Osu, Spintex, Adum" className="w-full border p-3 rounded" required />
 
         <input type="number" value={delivery} onChange={(e) => setDelivery(e.target.value)} placeholder="Delivery fee GH₵ (0 = Free)" className="w-full border p-3 rounded" />
+
+        <label className="block font-bold text-sm">📞 Phone / WhatsApp Number</label>
         <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone / WhatsApp number" className="w-full border p-3 rounded" required />
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full border p-3 rounded" />
+
+        <label className="block font-bold text-sm">📧 Email Address</label>
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address e.g. seller@gmail.com" className="w-full border p-3 rounded" required />
+
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Product description" className="w-full border p-3 rounded" rows="3" />
 
         <label className="block font-bold text-sm">Category</label>
